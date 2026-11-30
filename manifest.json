@@ -1,0 +1,8 @@
+{
+  "name": "JAC & CUET 2027 Command Center",
+  "short_name": "JAC+CUET '27",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16"
+}

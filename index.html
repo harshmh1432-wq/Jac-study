@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>JAC & CUET 2027 Command Center</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: rgba(20, 27, 45, 0.88);
+      --card: rgba(30, 41, 66, 0.68);
+      --border: rgba(255, 255, 255, 0.1);
+      --primary: #6366f1;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top right, #17203c, #090d16 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+    .brand span { background: linear-gradient(135deg, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .streak-pill {
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24; padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .warn-banner {
+      display: none; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a; font-size: 0.74rem; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px;
+    }
+
+    .countdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cd-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .cd-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .cd-days { font-size: 1.05rem; font-weight: 800; color: #fff; }
+    .cd-sub { font-size: 0.68rem; color: var(--accent); }
+
+    main { padding: 14px; max-width: 740px; margin: 0 auto; }
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    button {
+      border: none; border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s; color: #fff; background: var(--primary);
+    }
+    button:active { transform: scale(0.97); }
+    .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); }
+    .btn-accent { background: var(--accent); color: #052e16; }
+    .btn-warn { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-sm { padding: 4px 8px; font-size: 0.72rem; border-radius: 7px; }
+
+    input, select, textarea {
+      width: 100%; background: rgba(9, 13, 22, 0.85); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 0.84rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .prog-row { margin-bottom: 10px; }
+    .prog-meta { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+    .prog-track { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); border-radius: 99px; transition: width 0.3s; }
+
+    .pomo-display { font-size: 2.3rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 6px 0; letter-spacing: 1px; }
+    .pomo-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+    .streak-grid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; margin-top: 8px; }
+    .day-cell { aspect-ratio: 1; border-radius: 5px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+    .day-cell.active-1 { background: rgba(16, 185, 129, 0.35); border-color: rgba(16, 185, 129, 0.5); }
+    .day-cell.active-2 { background: #10b981; border-color: #34d399; }
+
+    .sub-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .sub-pill {
+      white-space: nowrap; padding: 6px 12px; border-radius: 99px; font-size: 0.78rem;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .sub-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .tree-unit { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: rgba(15, 21, 36, 0.75); overflow: hidden; }
+    .tree-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); cursor: pointer; }
+    .tree-body { padding: 8px 10px; border-top: 1px solid var(--border); }
+    .tree-chapter { margin-left: 4px; border-left: 2px solid rgba(99, 102, 241, 0.45); padding-left: 10px; margin-bottom: 10px; }
+    .tree-topic { margin-left: 6px; border-left: 1px dashed rgba(255,255,255,0.2); padding-left: 9px; margin-top: 6px; }
+    .tree-subtopic { margin-left: 8px; padding: 5px 8px; background: rgba(255,255,255,0.04); border-radius: 8px; margin-top: 5px; }
+
+    .node-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+    .node-title { font-size: 0.84rem; font-weight: 600; }
+    .badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; align-items: center; }
+    .badge {
+      font-size: 0.67rem; padding: 3px 7px; border-radius: 6px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--muted); user-select: none;
+    }
+    .stage-0 { color: #94a3b8; }
+    .stage-1 { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border-color: rgba(59,130,246,0.45); }
+    .stage-2 { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; border-color: rgba(168,85,247,0.45); }
+    .stage-3 { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+    .stage-4 { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border-color: rgba(16,185,129,0.55); }
+
+    .tag-on { background: rgba(16, 185, 129, 0.22); color: #34d399; border-color: #10b981; }
+    .tag-hi { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .tag-rev { background: rgba(245, 158, 11, 0.28); color: #fde047; border-color: #f59e0b; }
+    .tag-opt { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+
+    .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+    .seg-btn { background: transparent; color: var(--muted); padding: 7px; font-size: 0.78rem; border-radius: 9px; }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+
+    .slab-pills { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .q-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(12, 17, 29, 0.96);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 10px;
+    }
+    .nav-btn {
+      background: transparent; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 0.7rem; padding: 4px; border-radius: 10px;
+    }
+    .nav-btn.active { color: #818cf8; }
+    .nav-icon { font-size: 1.2rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #131b2e; border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; padding: 16px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      header, nav, button, .no-print { display: none !important; }
+      .card { border: 1px solid #ccc; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="brand">🎯 <span>JAC + CUET '27</span></div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <span class="streak-pill" id="streakBadge">🔥 0 Day Streak</span>
+        <button class="btn-ghost btn-sm" onclick="openModal('reportModal')">📊 Report</button>
+      </div>
+    </div>
+    <div class="countdown-grid">
+      <div class="cd-box" onclick="editExamDates()">
+        <div>
+          <div class="cd-label">JAC 12th Boards</div>
+          <div class="cd-sub" id="jacDateLabel">15 Feb 2027</div>
+        </div>
+        <div class="cd-days" id="jacDaysLeft">--d</div>
+      </div>
+      <div class="cd-box" onclick="editExamDates()">
+        <div>
+          <div class="cd-label">CUET UG 2027</div>
+          <div class="cd-sub" id="cuetDateLabel">15 May 2027</div>
+        </div>
+        <div class="cd-days" id="cuetDaysLeft">--d</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="storageWarnBanner" class="warn-banner">
+      ⚠️ <b>Temp Mode:</b> Direct File Manager (<code>content://</code>) se kholne par browser permanent save block karta hai. Permanent save ke liye Chrome mein <code>file:///sdcard/Download/index.html</code> kholein ya APK banayein!
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dash" class="tab-view active">
+      <div class="card">
+        <div class="card-title">
+          <span>📈 Syllabus Mastery (All 5 JAC Subjects)</span>
+          <span id="overallPct" style="color:var(--accent); font-weight:800;">0%</span>
+        </div>
+        <div id="subjectProgressList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⏱️ Focus Pomodoro Timer</span>
+          <span style="font-size:0.74rem; color:var(--muted);">Auto-logs to Daily Study</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <select id="pomoSubjectSelect" style="padding:6px 8px; font-size:0.78rem;"></select>
+          <select id="pomoPreset" onchange="setPomoMinutes(this.value)" style="width:115px; padding:6px 8px; font-size:0.78rem;">
+            <option value="50">50 Min</option>
+            <option value="25">25 Min</option>
+            <option value="90">90 Min</option>
+          </select>
+        </div>
+        <div class="pomo-display" id="pomoClock">50:00</div>
+        <div class="pomo-controls">
+          <button class="btn-accent" onclick="startPomo()">▶ Start</button>
+          <button class="btn-warn" onclick="pausePomo()">⏸ Pause</button>
+          <button class="btn-ghost" onclick="resetPomo()">↺ Reset</button>
+          <button class="btn-ghost btn-sm" onclick="completePomoSession()">+ Log Now</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📝 Aaj Kya Padha (Daily Log)</span>
+          <span id="todayHoursBadge" style="font-size:0.76rem; color:#34d399;">Today: 0h</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:8px; margin-bottom:8px;">
+          <select id="logSubject"></select>
+          <input type="number" id="logMinutes" placeholder="Minutes (e.g. 60)" min="5" />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="logNote" placeholder="Topics completed aaj..." />
+          <button onclick="addDailyLog()">Add</button>
+        </div>
+        <div id="dailyLogList" style="max-height:170px; overflow-y:auto;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🗓️ 28-Day Consistency Grid</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Target: 5h/day</span>
+        </div>
+        <div class="streak-grid" id="streakGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 4-LEVEL SYLLABUS -->
+    <section id="tab-syllabus" class="tab-view">
+      <div class="sub-pills" id="syllabusSubjectPills"></div>
+
+      <div class="card" style="padding:10px 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn-sm btn-ghost" onclick="setSyllabusFilter('ALL')">All</button>
+            <button class="btn-sm btn-ghost" onclick="setSyllabusFilter('HIGH')">🔥 High Marks</button>
+            <button class="btn-sm btn-ghost" onclick="setSyllabusFilter('REV')">⏰ Needs Revision</button>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-sm btn-accent" onclick="promptAddNode('unit')">+ Unit</button>
+            <button class="btn-sm btn-ghost" onclick="promptAddSubject()">+ Subject</button>
+          </div>
+        </div>
+        <div style="font-size:0.7rem; color:var(--muted); margin-top:7px;">
+          Tap stage badge: <b>Not Started → One-Shot → Notes → PYQs → Revised</b> • Tap Unit header to collapse/expand
+        </div>
+      </div>
+
+      <div id="syllabusTreeContainer"></div>
+    </section>
+
+    <!-- TAB 3: PYQ & AUTO-SLAB MOCK -->
+    <section id="tab-pyq" class="tab-view">
+      <div class="seg-tabs">
+        <button class="seg-btn active" id="segPreBtn" onclick="switchPyqSubTab('pre')">📚 JAC PYQs</button>
+        <button class="seg-btn" id="segAnaBtn" onclick="switchPyqSubTab('ana')">🔍 5-Yr Analyzer</button>
+        <button class="seg-btn" id="segMockBtn" onclick="switchPyqSubTab('mock')">⚡ Mock Slabs</button>
+      </div>
+
+      <div id="pyq-sub-pre">
+        <div class="card">
+          <div class="card-title">
+            <span>✅ JAC Model Sets & 5-Yr Papers</span>
+            <select id="paperCheckSubj" onchange="renderModelChecklist()" style="width:auto; padding:4px 8px; font-size:0.76rem;"></select>
+          </div>
+          <div id="modelChecklistGrid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🔥 Important JAC Questions Bank</span>
+            <select id="prePyqSubjFilter" onchange="renderPreloadedPyqs()" style="width:auto; padding:4px 8px; font-size:0.76rem;"></select>
+          </div>
+          <div id="prePyqList"></div>
+        </div>
+      </div>
+
+      <div id="pyq-sub-ana" style="display:none;">
+        <div class="card">
+          <div class="card-title"><span>🧠 5-Year PYQ PDF Analyzer</span></div>
+          <p style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
+            Upload multiple year-wise PYQ PDFs (ya neeche text paste karein). App automatically <b>Most Repeated</b> aur <b>New/Unique</b> questions alag kar dega, aur Mock Slabs mein bhi bhej dega!
+          </p>
+          <input type="file" id="pyqPdfInput" accept=".pdf" multiple onchange="handlePdfUpload(event, 'analyzer')" style="margin-bottom:8px;" />
+          <textarea id="analyzerPasteBox" rows="4" placeholder="APK fallback: Agar file picker na khule toh PDF ka text copy karke yahan paste karein (har saal ke paper ke beech '---' lagayein)..."></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-accent" style="flex:1;" onclick="runTextAnalyzer()">Analyze Repeat vs New</button>
+            <button class="btn-ghost" onclick="clearAnalyzer()">Clear</button>
+          </div>
+        </div>
+
+        <div id="analyzerResultsArea"></div>
+      </div>
+
+      <div id="pyq-sub-mock" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span>⚡ Auto-Slab Quick Mock Mode</span>
+            <span id="mockTotalBadge" style="font-size:0.75rem; color:#34d399;">0 Qs</span>
+          </div>
+          <input type="file" accept=".pdf" multiple onchange="handlePdfUpload(event, 'mock')" style="margin-bottom:8px;" />
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="mockQuickPaste" placeholder="Ya koi question / paper text paste karein..." />
+            <button class="btn-sm" onclick="parseAndAddToMock(document.getElementById('mockQuickPaste').value, 'Manual Paste'); document.getElementById('mockQuickPaste').value='';">Auto-Sort</button>
+          </div>
+
+          <div class="slab-pills">
+            <button class="sub-pill active" id="slabBtn-MCQ" onclick="selectMockSlab('MCQ')">MCQ / 1M (<span id="cnt-MCQ">0</span>)</button>
+            <button class="sub-pill" id="slabBtn-2M" onclick="selectMockSlab('2M')">2-Markers (<span id="cnt-2M">0</span>)</button>
+            <button class="sub-pill" id="slabBtn-3M" onclick="selectMockSlab('3M')">3-Markers (<span id="cnt-3M">0</span>)</button>
+            <button class="sub-pill" id="slabBtn-5M" onclick="selectMockSlab('5M')">5-Markers (<span id="cnt-5M">0</span>)</button>
+          </div>
+          <div id="mockSlabList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VAULT, PRACTICALS & BACKUP -->
+    <section id="tab-tools" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>🎓 Practical & Project Tracker (Feb 2027)</span></div>
+        <div id="practicalList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔐 Formula & Mistake Vault</span></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <select id="vaultSubject"></select>
+          <select id="vaultType">
+            <option value="Formula">📐 Formula / Rule</option>
+            <option value="Mistake">⚠️ Silly Mistake</option>
+            <option value="Trick">💡 JAC Exam Trick</option>
+          </select>
+        </div>
+        <textarea id="vaultText" rows="2" placeholder="Jaise: Goodwill = Super Profit × No. of Years Purchase..."></textarea>
+        <button style="width:100%; margin-top:8px;" onclick="addVaultItem()">Save to Vault</button>
+        <div id="vaultList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>💾 Backup & Restore (APK Safe)</span></div>
+        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
+          Apna data safe rakhne ke liye JSON file download karein ya 1-Click Copy karke WhatsApp/Notes mein save rakhein.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <button class="btn-accent" onclick="downloadJsonBackup()">⬇ Download .JSON</button>
+          <button class="btn-warn" onclick="copyBackupToClipboard()">📋 Copy Backup Code</button>
+        </div>
+        <textarea id="restoreCodeBox" rows="2" placeholder="Restore karne ke liye backup code yahan paste karein..."></textarea>
+        <button class="btn-ghost" style="width:100%; margin-top:6px;" onclick="restoreFromCode()">♻ Restore Data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('dash', this)"><span class="nav-icon">🏠</span>Dashboard</button>
+    <button class="nav-btn" onclick="switchTab('syllabus', this)"><span class="nav-icon">🌳</span>Syllabus</button>
+    <button class="nav-btn" onclick="switchTab('pyq', this)"><span class="nav-icon">⚡</span>PYQ & Mock</button>
+    <button class="nav-btn" onclick="switchTab('tools', this)"><span class="nav-icon">🧰</span>Vault & Tools</button>
+  </nav>
+
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>📊 Weekly Progress Summary</span>
+        <button class="btn-sm btn-danger" onclick="closeModal('reportModal')">✕</button>
+      </div>
+      <div id="weeklyReportContent" style="font-size:0.84rem; line-height:1.5;"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;" class="no-print">
+        <button class="btn-accent" style="flex:1;" onclick="window.print()">🖨️ Export / Save PDF</button>
+        <button class="btn-ghost" onclick="closeModal('reportModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let memoryFallback = {};
+  let storageBlocked = false;
+  function safeGet(key) {
+    try { return localStorage.getItem(key); }
+    catch (e) { storageBlocked = true; return memoryFallback[key] || null; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); }
+    catch (e) { storageBlocked = true; memoryFallback[key] = val; }
+  }
+
+  const STAGES = ['Not Started', 'One-Shot', 'Notes Ready', 'PYQs Done', 'Revised'];
+  const STORAGE_KEY = 'jac_cuet_master_v2_full';
+  const NOW = Date.now();
+
+  function mkNode(title, high = false, opt = false, topics = []) {
+    return { id: 'n_' + Math.random().toString(36).slice(2, 8), title, stage: 0, board: false, cuet: false, high, opt, updatedAt: NOW, topics };
+  }
+  function mkTopic(title, high = false, subtopics = []) {
+    return { id: 't_' + Math.random().toString(36).slice(2, 8), title, stage: 0, board: false, cuet: false, high, updatedAt: NOW, subtopics };
+  }
+  function mkSub(title, high = false) {
+    return { id: 'st_' + Math.random().toString(36).slice(2, 8), title, stage: 0, board: false, cuet: false, high, updatedAt: NOW };
+  }
+
+  // COMPLETE LOCKED SYLLABUS FROM USER'S EXACT BOOKS + OFFICIAL JAC ENGLISH CORE
+  const defaultState = {
+    examDates: { jac: '2027-02-15', cuet: '2027-05-15' },
+    subjects: [
+      {
+        id: 'acc', name: 'Accountancy',
+        units: [
+          {
+            id: 'acc_u1', title: 'Part A: Accounting for Partnership Firms',
+            chapters: [
+              mkNode('1. Accounting for Not-for-Profit Organisations (Out of Syllabus)', false, true, [
+                mkTopic('1.1–1.4 Receipts & Payments, Fund-based Accounting'),
+                mkTopic('1.5–1.8 Income & Expenditure A/c and Balance Sheet')
+              ]),
+              mkNode('2. Accounting for Partnership Firms — Fundamentals', true, false, [
+                mkTopic('2.1–2.6 Meaning, Characteristics, LLP, Rights & Duties'),
+                mkTopic('2.7 Partnership Deed / Agreement & Absence Rules', true),
+                mkTopic('2.8 Partnership Accounts & P&L Appropriation A/c', true, [
+                  mkSub('Interest on Capital & Drawings Calculation', true),
+                  mkSub('Fixed vs Fluctuating Capital Accounts')
+                ]),
+                mkTopic('2.9–2.11 Guarantee of Profit, Past Adjustments & Final Accounts', true)
+              ]),
+              mkNode('3. Goodwill: Meaning, Nature & Methods of Valuation', true, false, [
+                mkTopic('3.1–3.6 Meaning, Classification, Factors & Need for Valuation'),
+                mkTopic('3.7 Methods of Valuation of Goodwill', true, [
+                  mkSub('Average Profit & Weighted Average Profit Method', true),
+                  mkSub('Super Profit & Capitalisation Method', true)
+                ])
+              ]),
+              mkNode('4. Reconstitution: Change in Profit-Sharing Ratio', false, false, [
+                mkTopic('4.1–4.3 Sacrificing/Gaining Ratio, Goodwill & Revaluation A/c')
+              ]),
+              mkNode('5. Admission of a Partner', true, false, [
+                mkTopic('5.1–5.2 Position & Need for Admission of New Partner'),
+                mkTopic('5.3 Main Adjustments on Admission', true, [
+                  mkSub('New Profit Sharing & Sacrificing Ratio', true),
+                  mkSub('Treatment of Goodwill & Revaluation of Assets/Liabilities', true),
+                  mkSub('Adjustment of Capitals & Reserves')
+                ])
+              ]),
+              mkNode('6. Retirement of a Partner', true, false, [
+                mkTopic('6.1–6.2 Gaining Ratio, Goodwill, Revaluation & Retiring Partner Loan A/c', true)
+              ]),
+              mkNode('7. Death of a Partner', false, false, [
+                mkTopic('7.1–7.3 Deceased Partner Share of Profit & Executor Account')
+              ]),
+              mkNode('8. Dissolution of Partnership Firm', true, false, [
+                mkTopic('8.1–8.5 Dissolution of Partnership vs Firm & Modes'),
+                mkTopic('8.6–8.8 Settlement of Accounts & Realisation Account', true)
+              ])
+            ]
+          },
+          {
+            id: 'acc_u2', title: 'Company Accounts',
+            chapters: [
+              mkNode('1. Company: General Introduction', false, false, [
+                mkTopic('1.1–1.5 Features, Kinds of Companies & Important Documents')
+              ]),
+              mkNode('2. Share and Share Capital', false, false, [
+                mkTopic('2.1–2.2 Authorised, Issued, Subscribed Capital & Types of Shares')
+              ]),
+              mkNode('3. Accounting for Share Capital: Issue of Shares', true, false, [
+                mkTopic('3.1 Issue of Shares for Cash (Par, Premium, Calls-in-Arrears/Advance)', true),
+                mkTopic('3.2–3.4 Issue for Consideration other than Cash, Preferential & Right Shares', true)
+              ]),
+              mkNode('4. Forfeiture and Re-Issue of Shares', true, false, [
+                mkTopic('4.1–4.5 Forfeiture & Re-issue Journal Entries (Pro-rata)', true),
+                mkTopic('4.6–4.7 Surrender of Shares & Difference')
+              ]),
+              mkNode('5. Disclosure of Share Capital in Balance Sheet', false, false, [
+                mkTopic('5.1 Schedule III Presentation & Notes to Accounts')
+              ]),
+              mkNode('6. Issue of Debentures', true, false, [
+                mkTopic('6.1–6.3 Meaning, Share vs Debenture, Types of Debentures'),
+                mkTopic('6.4–6.6 Issue Terms, Collateral Security & Redemption Conditions', true),
+                mkTopic('6.7–6.9 Interest on Debentures, Writing-off Loss, Zero Coupon Bonds')
+              ]),
+              mkNode('7. Redemption of Debentures', false, false, [
+                mkTopic('7.1–7.3 Sources of Finance & Methods of Redemption')
+              ])
+            ]
+          },
+          {
+            id: 'acc_u3', title: 'Part B: Financial Statement Analysis',
+            chapters: [
+              mkNode('8. Financial Statements of a Company', false, false, [
+                mkTopic('8.1–8.10 Balance Sheet & Statement of Profit & Loss (Schedule III)')
+              ]),
+              mkNode('9. Analysis of Financial Statements', false, false, [
+                mkTopic('9.1–9.8 Meaning, Objectives, Tools, User Groups & Limitations')
+              ]),
+              mkNode('10. Tools: Comparative Statements', false, false, [
+                mkTopic('10.1–10.3 Comparative Balance Sheet & Comparative Income Statement')
+              ]),
+              mkNode('11. Common-Size Statements', false, false, [
+                mkTopic('11.1–11.8 Common-Size Income Statement, Balance Sheet & Trend Analysis')
+              ]),
+              mkNode('12. Accounting Ratios', true, false, [
+                mkTopic('12.1–12.4 Meaning, Objectives, Importance & Limitations'),
+                mkTopic('12.6 Classification of Ratios', true, [
+                  mkSub('Liquidity Ratios (Current & Quick Ratio)', true),
+                  mkSub('Solvency & Turnover/Activity Ratios', true),
+                  mkSub('Profitability Ratios (GP, NP, ROI)', true)
+                ])
+              ]),
+              mkNode('13. Cash Flow Statement (AS-3 Revised)', true, false, [
+                mkTopic('13.1–13.5 Meaning, Objectives, Utility & Limitations'),
+                mkTopic('13.6–13.7 Preparation of Cash Flow Statement', true, [
+                  mkSub('Cash Flow from Operating Activities (Indirect Method)', true),
+                  mkSub('Cash Flow from Investing & Financing Activities', true)
+                ])
+              ])
+            ]
+          },
+          {
+            id: 'acc_u4', title: 'Computerised Accounting & Project Work',
+            chapters: [
+              mkNode('1–3. AIS, CAS & Electronic Spreadsheet', false, true, [
+                mkTopic('Computerised Accounting System & Spreadsheet Basics')
+              ])
+            ]
+          }
+        ]
+      },
+      {
+        id: 'bmt', name: 'Business Maths (BMT)',
+        units: [
+          {
+            id: 'bmt_a1', title: 'Part A • Unit 1: Progressions (10 Marks)',
+            chapters: [
+              mkNode('1. Arithmetic Progression (A.P.)', true, false, [
+                mkTopic('(a) Elementary Idea, nth Term & Sum of n Terms of A.P.', true)
+              ]),
+              mkNode('2. Geometric Progression (G.P.)', true, false, [
+                mkTopic('(a) Elementary Idea, nth Term & Sum of G.P.', true)
+              ]),
+              mkNode('3. Harmonic Progression (H.P.)', false, false, [
+                mkTopic('(a) Elementary Idea of H.P.')
+              ]),
+              mkNode('4. Properties of A.P., G.P. and H.P.', true, false, [
+                mkTopic('(b) AM, GM, HM & Relationship Properties', true)
+              ])
+            ]
+          },
+          {
+            id: 'bmt_a2', title: 'Part A • Unit 2: Permutation & Combination (10 Marks)',
+            chapters: [
+              mkNode('5. Permutation and Combination', true, false, [
+                mkTopic('(a)-(b) Permutation of n Different Things taken r at a time (nPr)', true),
+                mkTopic('(c)-(d) Combination of n Different Things taken r at a time (nCr)', true)
+              ])
+            ]
+          },
+          {
+            id: 'bmt_a3', title: 'Part A • Units 3 & 4: Determinants (5M) & Matrices (5M)',
+            chapters: [
+              mkNode('6. Determinants', true, false, [
+                mkTopic('(a)-(b) Expansion, Properties & Uses (Cramer’s Rule)', true)
+              ]),
+              mkNode('7. Matrices', true, false, [
+                mkTopic('(a)-(c) Kinds of Matrices, Matrix Algebra, Multiplication & Inverse', true)
+              ])
+            ]
+          },
+          {
+            id: 'bmt_a4', title: 'Part A • Unit 5: Sets (10 Marks)',
+            chapters: [
+              mkNode('8. Set Theory', true, false, [
+                mkTopic('(a)-(c) Notation, Kinds, Subsets, Venn Diagrams & Power Set', true)
+              ])
+            ]
+          },
+          {
+            id: 'bmt_a5', title: 'Part A • Units 6 & 7: Differentiation (5M) & Integration (5M)',
+            chapters: [
+              mkNode('9. Differentiation', false, false, [
+                mkTopic('(a)-(b) Differential Co-efficients & General Rules of Differentiation')
+              ]),
+              mkNode('10. Integration', false, false, [
+                mkTopic('(a)-(b) Indefinite Integrals & Basic Rules of Integration')
+              ])
+            ]
+          },
+          {
+            id: 'bmt_b1', title: 'Part B • Unit 1: Measures of Central Tendency (14 Marks)',
+            chapters: [
+              mkNode('1. Arithmetic Mean', true, false, [
+                mkTopic('Direct, Short-cut & Step-Deviation Methods (Individual/Discrete/Continuous)', true)
+              ]),
+              mkNode('2. Median', true, false, [
+                mkTopic('Median & Partition Values (Quartiles, Deciles, Percentiles)', true)
+              ]),
+              mkNode('3. Mode', true, false, [
+                mkTopic('Inspection, Grouping Table & Empirical Formula (Z = 3M - 2X̄)', true)
+              ])
+            ]
+          },
+          {
+            id: 'bmt_b2', title: 'Part B • Unit 2: Geometric & Harmonic Mean (10 Marks)',
+            chapters: [
+              mkNode('4. Geometric Mean', true, false, [
+                mkTopic('Computation using Log & Antilog Tables', true)
+              ]),
+              mkNode('5. Harmonic Mean', true, false, [
+                mkTopic('Computation of Harmonic Mean & Speed/Rate Problems', true)
+              ])
+            ]
+          },
+          {
+            id: 'bmt_b3', title: 'Part B • Unit 3: Time Series (7 Marks)',
+            chapters: [
+              mkNode('6. Analysis of Time Series', false, false, [
+                mkTopic('(i)-(vi) Trend, Seasonal, Cyclical, Irregular & Mathematical Models'),
+                mkTopic('(vii)-(viii) Measurement of Secular Trend', false, [
+                  mkSub('Freehand Curve & Moving Average Method'),
+                  mkSub('Method of Least Squares (Straight Line)', true)
+                ])
+              ])
+            ]
+          },
+          {
+            id: 'bmt_b4', title: 'Part B • Units 4 & 5: Probability (10M) & Interpolation (9M)',
+            chapters: [
+              mkNode('7. Theory of Probability', true, false, [
+                mkTopic('Sample Space, Events, Addition/Multiplication Theorems, Bayes’ Theorem & Bernoulli Trials', true)
+              ]),
+              mkNode('8. Interpolation and Extrapolation', true, false, [
+                mkTopic('Binomial Expansion, Newton’s Forward/Backward & Lagrange’s Methods', true)
+              ])
+            ]
+          }
+        ]
+      },
+      {
+        id: 'bst', name: 'Business Studies',
+        units: [
+          {
+            id: 'bst_pa', title: 'Part A: Principles & Functions of Management',
+            chapters: [
+              mkNode('1. Nature and Significance of Management', false, false, [
+                mkTopic('I–VI Meaning, Characteristics, Nature (Art/Science/Profession), Objectives & Levels'),
+                mkTopic('VII–X Functions of Management, Co-ordination (Essence) & Administration vs Management')
+              ]),
+              mkNode('2. Principles of Management', true, false, [
+                mkTopic('I–IV Meaning, Nature & Significance of Management Principles'),
+                mkTopic('V. Henry Fayol’s 14 Principles of Management', true),
+                mkTopic('VI–XII F.W. Taylor’s Scientific Management: Principles, Techniques & Fayol vs Taylor', true)
+              ]),
+              mkNode('3. Management and Business Environment', false, false, [
+                mkTopic('I–IV Meaning, Features, Importance & Dimensions (PESTL)'),
+                mkTopic('V–VII Economic Environment in India, NEP 1991 (LPG) & Demonetisation')
+              ]),
+              mkNode('4. Planning', true, false, [
+                mkTopic('I–V Meaning, Features, Importance, Limitations & Planning Process', true),
+                mkTopic('VI–VII Types of Plans (Standing vs Single Use: Objectives, Strategy, Policy, Procedure, Method, Rule, Budget, Programme)')
+              ]),
+              mkNode('5. Organising', true, false, [
+                mkTopic('I–VII Meaning, Organising Process, Formal vs Informal, Functional vs Divisional Structure', true),
+                mkTopic('VIII–XVI Delegation of Authority (Elements & Process) & Decentralisation', true)
+              ]),
+              mkNode('6. Staffing', true, false, [
+                mkTopic('I–VII Staffing Meaning, Importance, HRM & Staffing Process'),
+                mkTopic('VIII–XIV Recruitment (Internal vs External Sources) & Selection Process', true),
+                mkTopic('XV–XXI Training & Development (On-the-Job vs Off-the-Job Methods)')
+              ]),
+              mkNode('7. Directing', true, false, [
+                mkTopic('I–X Meaning, Principles, Elements & Supervision'),
+                mkTopic('XI–XVII Motivation, Maslow’s Need Hierarchy Theory & Financial/Non-Financial Incentives', true),
+                mkTopic('XVIII–XXIII Leadership & Leadership Styles (Autocratic, Democratic, Free-Rein)', true),
+                mkTopic('XXIV–XXX Communication Process, Formal/Informal Channels & Barriers to Communication', true)
+              ]),
+              mkNode('8. Controlling', false, false, [
+                mkTopic('I–VIII Meaning, Importance, Relationship with Planning, Controlling Process & Techniques')
+              ])
+            ]
+          },
+          {
+            id: 'bst_pb', title: 'Part B: Business Finance and Marketing',
+            chapters: [
+              mkNode('9. Financial Management', true, false, [
+                mkTopic('I–VI Meaning, Role, Objectives & Financial Decisions (Investment, Financing, Dividend)', true),
+                mkTopic('VII–XII Financial Planning & Capital Structure (Factors Determining)', true),
+                mkTopic('XIII–XX Fixed Capital & Working Capital Requirements (Factors & Difference)', true)
+              ]),
+              mkNode('10. Financial Market', true, false, [
+                mkTopic('I–VI Financial Market Functions, Money Market & Money Market Instruments'),
+                mkTopic('VII–X Capital Market: Primary vs Secondary Market', true),
+                mkTopic('XI–XVI Stock Exchange Functions, NSEI, OTCEI, SEBI & Dematerialisation', true)
+              ]),
+              mkNode('11. Marketing', true, false, [
+                mkTopic('I–VII Market, Marketing vs Selling, Functions & Marketing Philosophies'),
+                mkTopic('VIII–X Marketing Mix: Product (Branding, Packaging, Labelling) & Price Mix', true),
+                mkTopic('XI–XV Place/Channels of Distribution & Promotion Mix (Advertising, Personal Selling, Sales Promotion, PR)', true)
+              ]),
+              mkNode('12. Consumer Protection', true, false, [
+                mkTopic('I–VI Importance, Consumer Protection Act 2019, Consumer Rights & Responsibilities', true),
+                mkTopic('VII–X Ways/Means, Three-Tier Redressal Agencies & Role of NGOs', true)
+              ]),
+              mkNode('13. Entrepreneurship Development', false, false, [
+                mkTopic('I–XV Concept, Functions, Process, Competencies, Values & Motivation')
+              ])
+            ]
+          }
+        ]
+      },
+      {
+        id: 'etp', name: 'Entrepreneurship',
+        units: [
+          {
+            id: 'etp_u1', title: 'Unit I: Entrepreneurial Opportunities & Enterprise Creation',
+            chapters: [
+              mkNode('1. Sensing & Identification of Entrepreneurial Opportunities', true, false, [
+                mkTopic('I–VII Meaning, Kinds, Factors of Sensing, Promotion & Imagination of Venture'),
+                mkTopic('VIII–XIII Business Opportunity, Converting into Reality, Objectives & Major Categories', true)
+              ]),
+              mkNode('2. Environment Scanning', true, false, [
+                mkTopic('I–VIII Importance, Types, Scanning Factors, Appraisal/Analysis & Limitations', true)
+              ]),
+              mkNode('3. Market Assessment', true, false, [
+                mkTopic('I–V Market Environment, Market Assessment & Demand Forecasting', true),
+                mkTopic('VI–IX New Products Demand, Recent Trends & Marketing Concept/Scope')
+              ]),
+              mkNode('4. Identification of Opportunities & Feasibility Study', false, false, [
+                mkTopic('I–III Factors Selecting Product/Service (7 Factors), Feasibility Study & Project Formulation')
+              ]),
+              mkNode('5. Selection of an Enterprise', false, false, [
+                mkTopic('I–II Basic Activities & 10 Factors Considered in Selection of Enterprise')
+              ]),
+              mkNode('6. Setting up of an Enterprise', false, false, [
+                mkTopic('I–IX Pre-establishment Factors, Start-up Problems, General Plan, Org Structure & Financing')
+              ])
+            ]
+          },
+          {
+            id: 'etp_u2', title: 'Unit II: Enterprise Planning and Resourcing',
+            chapters: [
+              mkNode('7. Business Planning', true, false, [
+                mkTopic('I–XI Planning Meaning, Objectives, Process, Business Plan & Operational Plan', true)
+              ]),
+              mkNode('8. Concept of Project and Planning', false, false, [
+                mkTopic('I–X Project Classification, Stages of Preparation, Implementation & Project Report Need')
+              ]),
+              mkNode('9. Formulation of Project Report & Project Appraisal', true, false, [
+                mkTopic('I–IX Operating Cycle, Project Report Specimen, Formulation & Project Appraisal Criteria', true)
+              ]),
+              mkNode('10. Resource Assessment: Financial & Non-financial', false, false, [
+                mkTopic('I–III Mobilising Physical, Technical, Human & Financial Resources')
+              ]),
+              mkNode('11. Fixed and Working Capital Requirements', true, false, [
+                mkTopic('I–XII Fixed Capital vs Working Capital: Meaning, Sources & Determining Factors', true)
+              ]),
+              mkNode('12. Fund Flow Statement', true, false, [
+                mkTopic('I–X Meaning, FFS vs Balance Sheet, Working Capital Schedule & Funds from Operations', true)
+              ]),
+              mkNode('13. Accounting Ratios', true, false, [
+                mkTopic('I–IV Meaning, Advantages, Limitations & Practical Classification of Ratios', true)
+              ]),
+              mkNode('14. Break-Even Analysis', true, false, [
+                mkTopic('I–VII Meaning, Assumptions, Utility, Limitations & Computation (Mathematical/Graphical)', true)
+              ]),
+              mkNode('15. Venture Capital: Sources & Means of Funds', false, false, [
+                mkTopic('I–VI Meaning, Features, Eligibility, Stages & Sources of Venture Capital')
+              ]),
+              mkNode('16. Selection of Technology', false, false, [
+                mkTopic('I–VIII Labour-intensive vs Capital-intensive Techniques & Factors Determining Choice')
+              ])
+            ]
+          },
+          {
+            id: 'etp_u3', title: 'Unit III: Enterprise Management',
+            chapters: [
+              mkNode('17. Fundamentals of Management', false, false, [
+                mkTopic('I–VIII Meaning, Characteristics, Nature, Objectives, Management vs Administration & Functions')
+              ]),
+              mkNode('18. Production Management and Quality Control', false, false, [
+                mkTopic('I–IV Product Process, Design, Scheduling, Inspection & Quality Control Steps')
+              ]),
+              mkNode('19. Marketing Management', true, false, [
+                mkTopic('I–IX Marketing vs Selling, Functions & Marketing Mix Elements'),
+                mkTopic('X–XIX Branding, Labelling, Trademark, Packaging, Pricing, Channels, Advertising & Personal Selling', true)
+              ]),
+              mkNode('20. Financial Management & Sources of Finance', true, false, [
+                mkTopic('I–IV Objectives, Significance & Short/Medium/Long-term Sources of Business Finance', true)
+              ]),
+              mkNode('21. Determination of Cost and Profit', true, false, [
+                mkTopic('I–IV Cost Elements (Prime, Works, Production, COGS), Profit Determination & Operating/Net Profit', true)
+              ]),
+              mkNode('22. Strategies for Growth & Development in Business', false, false, [
+                mkTopic('I–VIII Stages of Growth, Growth Strategies & Stability Strategy')
+              ]),
+              mkNode('23. Entrepreneurial Discipline & Social Responsibility', false, false, [
+                mkTopic('I–X Social Responsibilities, Ecology, Credit Creditability, Statutory Obligations & Business Laws')
+              ])
+            ]
+          },
+          {
+            id: 'etp_u4', title: 'Practical Section (Chapters 24–29)',
+            chapters: [
+              mkNode('24–29. Project Work, Case Study, Project Analysis & Viva', true, false, [
+                mkTopic('Ch 24–26 Project Work, Examples & Project Planning'),
+                mkTopic('Ch 27–29 Case Study, Project Analysis, Project Report & Viva-Voce', true)
+              ])
+            ]
+          }
+        ]
+      },
+      {
+        id: 'eng', name: 'English Core',
+        units: [
+          {
+            id: 'eng_u1', title: 'Section A & B: Reading & Creative Writing Skills',
+            chapters: [
+              mkNode('1. Reading Comprehension (Unseen Passages)', true, false, [
+                mkTopic('Discursive Passage & Case-Based Factual Passage', true)
+              ]),
+              mkNode('2. Short & Long Writing Skills', true, false, [
+                mkTopic('Notice Writing & Formal/Informal Invitations & Replies', true),
+                mkTopic('Letter to Editor & Application for a Job (with Bio-data)', true),
+                mkTopic('Article Writing & Report Writing', true)
+              ])
+            ]
+          },
+          {
+            id: 'eng_u2', title: 'Section C: Flamingo (Prose)',
+            chapters: [
+              mkNode('1. The Last Lesson (Alphonse Daudet)', true, false, [mkTopic('Summary, Theme & Character Sketches (Franz, M. Hamel)', true)]),
+              mkNode('2. Lost Spring (Anees Jung)', true, false, [mkTopic('Saheb-e-Alam & Mukesh Stories', true)]),
+              mkNode('3. Deep Water (William Douglas)', true, false, [mkTopic('Overcoming Fear of Water (YMCA Pool)', true)]),
+              mkNode('4. The Rattrap (Selma Lagerlöf)', false, false, [mkTopic('Peddler, Ironmaster & Edla Willmansson')]),
+              mkNode('5. Indigo (Louis Fischer)', true, false, [mkTopic('Champaran Episode & Gandhi’s Leadership', true)]),
+              mkNode('6. Poets and Pancakes (Asokamitran)', false, false, [mkTopic('Gemini Studios & Subbu')]),
+              mkNode('7. The Interview (Christopher Silvester)', false, false, [mkTopic('Part I & Part II (Umberto Eco)')]),
+              mkNode('8. Going Places (A.R. Barton)', false, false, [mkTopic('Sophie’s Fantasies & Reality')])
+            ]
+          },
+          {
+            id: 'eng_u3', title: 'Section C: Flamingo (Poetry)',
+            chapters: [
+              mkNode('1. My Mother at Sixty-six (Kamala Das)', true, false, [mkTopic('Stanza Explanation & Poetic Devices', true)]),
+              mkNode('2. Keeping Quiet (Pablo Neruda)', true, false, [mkTopic('Introspection & Universal Brotherhood', true)]),
+              mkNode('3. A Thing of Beauty (John Keats)', true, false, [mkTopic('Central Idea & Imagery', true)]),
+              mkNode('4. A Roadside Stand (Robert Frost)', false, false, [mkTopic('Rural vs Urban Divide')]),
+              mkNode('5. Aunt Jennifer’s Tigers (Adrienne Rich)', false, false, [mkTopic('Patriarchy & Symbolism')])
+            ]
+          },
+          {
+            id: 'eng_u4', title: 'Section C: Vistas (Supplementary Reader)',
+            chapters: [
+              mkNode('1. The Third Level (Jack Finney)', true, false, [mkTopic('Charley, Galesburg & Escapism', true)]),
+              mkNode('2. The Tiger King (Kalki)', true, false, [mkTopic('Maharaja of Pratibandapuram & Hundredth Tiger', true)]),
+              mkNode('3. Journey to the End of the Earth (Tishani Doshi)', false, false, [mkTopic('Antarctica & Students on Ice')]),
+              mkNode('4. The Enemy (Pearl S. Buck)', true, false, [mkTopic('Dr. Sadao, Hana & American POW', true)]),
+              mkNode('5. On the Face of It (Susan Hill)', false, false, [mkTopic('Derry & Mr. Lamb')]),
+              mkNode('6. Memories of Childhood', false, false, [mkTopic('Zitkala-Sa & Bama (Social Discrimination)')])
+            ]
+          }
+        ]
+      }
+    ],
+    dailyLogs: [],
+    preloadedPyqs: [
+      { id: 'pq1', subj: 'Accountancy', year: 'JAC 2025, 2023', marks: '5M', q: 'Distinguish between Sacrificing Ratio and Gaining Ratio. Explain the accounting treatment of Goodwill on admission of a new partner.', done: false },
+      { id: 'pq2', subj: 'Accountancy', year: 'JAC 2024, 2022', marks: '5M', q: 'What is Cash Flow Statement? Explain Operating, Investing and Financing activities with two examples each.', done: false },
+      { id: 'pq3', subj: 'Accountancy', year: 'JAC 2025, 2021', marks: '3M', q: 'State any four provisions of Indian Partnership Act, 1932 applicable in the absence of a Partnership Deed.', done: false },
+      { id: 'pq4', subj: 'Business Maths (BMT)', year: 'JAC 2024, 2022', marks: '5M', q: 'Find the 15th term and sum of first 15 terms of the A.P.: 3, 8, 13, 18...', done: false },
+      { id: 'pq5', subj: 'Business Maths (BMT)', year: 'JAC 2025, 2023', marks: '5M', q: 'Calculate Mean, Median and Mode from a grouped frequency distribution table (14 Marks Unit).', done: false },
+      { id: 'pq6', subj: 'Business Maths (BMT)', year: 'JAC 2024', marks: '3M', q: 'State and prove Bayes’ Theorem in Theory of Probability.', done: false },
+      { id: 'pq7', subj: 'Business Studies', year: 'JAC 2025, 2023', marks: '5M', q: 'Explain any five principles of management given by Henry Fayol.', done: false },
+      { id: 'pq8', subj: 'Business Studies', year: 'JAC 2024, 2022', marks: '5M', q: 'What is Marketing Mix? Explain the four elements (4Ps) of Marketing Mix.', done: false },
+      { id: 'pq9', subj: 'Business Studies', year: 'JAC 2025', marks: '3M', q: 'Explain any four rights of a consumer under the Consumer Protection Act, 2019.', done: false },
+      { id: 'pq10', subj: 'Entrepreneurship', year: 'JAC 2024, 2022', marks: '5M', q: 'What is Environment Scanning? Explain the factors affecting Environmental Scanning.', done: false },
+      { id: 'pq11', subj: 'Entrepreneurship', year: 'JAC 2025, 2023', marks: '5M', q: 'What is Break-Even Analysis? Explain its utility and limitations.', done: false },
+      { id: 'pq12', subj: 'Entrepreneurship', year: 'JAC 2024', marks: '3M', q: 'Distinguish between Fixed Capital and Working Capital.', done: false },
+      { id: 'pq13', subj: 'English Core', year: 'JAC 2025, 2023', marks: '5M', q: 'Write a letter to the Editor of a local daily highlighting poor road and electricity conditions in your locality.', done: false },
+      { id: 'pq14', subj: 'English Core', year: 'JAC 2024', marks: '3M', q: 'What changes did the order from Berlin cause in school that day? (The Last Lesson)', done: false }
+    ],
+    modelChecks: {},
+    analyzerResult: null,
+    mockQuestions: [
+      { id: 'mq1', slab: 'MCQ', text: 'In the absence of Partnership Deed, interest on partner’s loan is allowed at: (A) 6% p.a. (B) 12% p.a. (C) 9% p.a. (D) No interest', source: 'JAC Sample', done: false },
+      { id: 'mq2', slab: '2M', text: 'Define Super Profit in valuation of Goodwill.', source: 'JAC Sample', done: false },
+      { id: 'mq3', slab: '3M', text: 'State three limitations of Financial Statement Analysis.', source: 'JAC Sample', done: false },
+      { id: 'mq4', slab: '5M', text: 'Explain the steps involved in the process of Organising in Business Studies.', source: 'JAC Sample', done: false }
+    ],
+    practicals: {
+      'Accountancy': [false, false, false, false],
+      'Business Studies': [false, false, false, false],
+      'Entrepreneurship': [false, false, false, false]
+    },
+    vault: [
+      { id: 'v1', subj: 'Accountancy', type: 'Formula', text: 'New Ratio = Old Ratio - Sacrificing Ratio | Interest on Drawings (Monthly Beg) = Total × Rate × 6.5/12' },
+      { id: 'v2', subj: 'Business Maths (BMT)', type: 'Formula', text: 'AP nth term: Tn = a + (n-1)d | Sum Sn = n/2 [2a + (n-1)d] | Empirical Mode: Z = 3M - 2X̄' },
+      { id: 'v3', subj: 'Entrepreneurship', type: 'Formula', text: 'Break-Even Point (Units) = Fixed Cost / (Selling Price per unit - Variable Cost per unit)' }
+    ]
+  };
+
+  let state;
+  try {
+    const raw = safeGet(STORAGE_KEY);
+    state = raw ? JSON.parse(raw) : defaultState;
+  } catch (e) {
+    state = defaultState;
+  }
+
+  let activeSubjId = state.subjects[0]?.id || 'acc';
+  let syllabusFilter = 'ALL';
+  let activeMockSlab = 'MCQ';
+  let collapsedUnits = {};
+
+  function saveState() {
+    safeSet(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderAll();
+  }
+
+  function openModal(id) {
+    if (id === 'reportModal') buildWeeklyReport();
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function updateCountdowns() {
+    const now = new Date();
+    const jac = new Date(state.examDates.jac);
+    const cuet = new Date(state.examDates.cuet);
+    const dJac = Math.max(0, Math.ceil((jac - now) / 86400000));
+    const dCuet = Math.max(0, Math.ceil((cuet - now) / 86400000));
+    document.getElementById('jacDaysLeft').textContent = dJac + 'd';
+    document.getElementById('cuetDaysLeft').textContent = dCuet + 'd';
+    document.getElementById('jacDateLabel').textContent = jac.toDateString().slice(4);
+    document.getElementById('cuetDateLabel').textContent = cuet.toDateString().slice(4);
+  }
+
+  function editExamDates() {
+    const j = prompt('JAC Board Exam Date (YYYY-MM-DD):', state.examDates.jac);
+    const c = prompt('CUET UG Exam Date (YYYY-MM-DD):', state.examDates.cuet);
+    if (j) state.examDates.jac = j;
+    if (c) state.examDates.cuet = c;
+    saveState(); updateCountdowns();
+  }
+
+  let pomoSeconds = 50 * 60;
+  let pomoTotalMins = 50;
+  let pomoInterval = null;
+
+  function setPomoMinutes(mins) {
+    pausePomo();
+    pomoTotalMins = parseInt(mins, 10);
+    pomoSeconds = pomoTotalMins * 60;
+    updatePomoUI();
+  }
+  function updatePomoUI() {
+    const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+    const s = String(pomoSeconds % 60).padStart(2, '0');
+    document.getElementById('pomoClock').textContent = `${m}:${s}`;
+  }
+  function startPomo() {
+    if (pomoInterval) return;
+    pomoInterval = setInterval(() => {
+      if (pomoSeconds > 0) {
+        pomoSeconds--;
+        updatePomoUI();
+      } else {
+        pausePomo();
+        completePomoSession();
+        alert('🎉 Focus Session Complete! Time auto-logged to your Daily Study Log.');
+      }
+    }, 1000);
+  }
+  function pausePomo() { clearInterval(pomoInterval); pomoInterval = null; }
+  function resetPomo() { pausePomo(); pomoSeconds = pomoTotalMins * 60; updatePomoUI(); }
+  function completePomoSession() {
+    const subj = document.getElementById('pomoSubjectSelect').value;
+    const elapsedMins = Math.max(5, Math.round((pomoTotalMins * 60 - pomoSeconds) / 60) || pomoTotalMins);
+    state.dailyLogs.unshift({
+      id: Date.now(), date: new Date().toISOString().slice(0, 10),
+      subj, mins: elapsedMins, note: '⏱️ Pomodoro Focus Session'
+    });
+    saveState(); resetPomo(); renderDashboard();
+  }
+
+  function addDailyLog() {
+    const subj = document.getElementById('logSubject').value;
+    const mins = parseInt(document.getElementById('logMinutes').value, 10);
+    const note = document.getElementById('logNote').value.trim() || 'Self-study session';
+    if (!mins || mins <= 0) return alert('Minutes enter karein!');
+    state.dailyLogs.unshift({ id: Date.now(), date: new Date().toISOString().slice(0, 10), subj, mins, note });
+    document.getElementById('logMinutes').value = '';
+    document.getElementById('logNote').value = '';
+    saveState(); renderDashboard();
+  }
+
+  function renderDashboard() {
+    let totalPoints = 0, maxPoints = 0;
+    const progHtml = state.subjects.map(s => {
+      let sp = 0, sm = 0;
+      s.units.forEach(u => u.chapters.forEach(c => {
+        if (c.opt) return;
+        sm += 4; sp += c.stage;
+        c.topics.forEach(t => {
+          sm += 4; sp += t.stage;
+          t.subtopics.forEach(st => { sm += 4; sp += st.stage; });
+        });
+      }));
+      totalPoints += sp; maxPoints += sm;
+      const pct = sm ? Math.round((sp / sm) * 100) : 0;
+      return `
+        <div class="prog-row">
+          <div class="prog-meta"><span>${s.name}</span><b>${pct}%</b></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join('');
+    document.getElementById('subjectProgressList').innerHTML = progHtml;
+    document.getElementById('overallPct').textContent = (maxPoints ? Math.round((totalPoints / maxPoints) * 100) : 0) + '%';
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayMins = state.dailyLogs.filter(l => l.date === todayStr).reduce((a, b) => a + b.mins, 0);
+    document.getElementById('todayHoursBadge').textContent = `Today: ${(todayMins / 60).toFixed(1)}h`;
+
+    document.getElementById('dailyLogList').innerHTML = state.dailyLogs.length
+      ? state.dailyLogs.slice(0, 15).map(l => `
+          <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:0.78rem;">
+            <div><b>${l.subj}</b>: <span style="color:var(--muted)">${l.note}</span></div>
+            <div style="white-space:nowrap; color:#34d399;">${l.mins}m <span style="color:var(--muted); font-size:0.68rem;">(${l.date.slice(5)})</span></div>
+          </div>`).join('')
+      : '<div style="font-size:0.78rem; color:var(--muted);">Abhi koi entry nahi hai. Upar se aaj ki padhai log karein!</div>';
+
+    const dayTotals = {};
+    state.dailyLogs.forEach(l => { dayTotals[l.date] = (dayTotals[l.date] || 0) + l.mins; });
+    let gridHtml = '';
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      const m = dayTotals[d] || 0;
+      const cls = m >= 300 ? 'active-2' : (m > 0 ? 'active-1' : '');
+      gridHtml += `<div class="day-cell ${cls}" title="${d}: ${m} mins"></div>`;
+    }
+    document.getElementById('streakGrid').innerHTML = gridHtml;
+
+    let streak = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      if ((dayTotals[d] || 0) > 0) streak++;
+      else if (i > 0) break;
+    }
+    document.getElementById('streakBadge').textContent = `🔥 ${streak} Day Streak`;
+  }
+
+  function setSyllabusFilter(f) {
+    syllabusFilter = f;
+    renderSyllabus();
+  }
+
+  function isNeedsRevision(node) {
+    return node.stage > 0 && node.stage < 4 && (Date.now() - (node.updatedAt || Date.now())) > 7 * 86400000;
+  }
+
+  function renderNodeControls(node, path) {
+    const revNeeded = isNeedsRevision(node);
+    return `
+      <div class="badges">
+        <span class="badge stage-${node.stage}" onclick="cycleStage('${path}')">${STAGES[node.stage]}</span>
+        <span class="badge ${node.board ? 'tag-on' : ''}" onclick="toggleProp('${path}','board')">JAC ${node.board ? '✓' : ''}</span>
+        <span class="badge ${node.cuet ? 'tag-on' : ''}" onclick="toggleProp('${path}','cuet')">CUET ${node.cuet ? '✓' : ''}</span>
+        <span class="badge ${node.high ? 'tag-hi' : ''}" onclick="toggleProp('${path}','high')">🔥 High</span>
+        ${node.opt ? `<span class="badge tag-opt">Optional / Out of JAC</span>` : ''}
+        ${revNeeded ? `<span class="badge tag-rev" onclick="markRevised('${path}')">⏰ Needs Revision</span>` : ''}
+      </div>`;
+  }
+
+  function toggleUnitCollapse(uid) {
+    collapsedUnits[uid] = !collapsedUnits[uid];
+    renderSyllabus();
+  }
+
+  function renderSyllabus() {
+    document.getElementById('syllabusSubjectPills').innerHTML = state.subjects.map(s =>
+      `<button class="sub-pill ${s.id === activeSubjId ? 'active' : ''}" onclick="activeSubjId='${s.id}'; renderSyllabus();">${s.name}</button>`
+    ).join('');
+
+    const subj = state.subjects.find(s => s.id === activeSubjId) || state.subjects[0];
+    if (!subj) return;
+
+    const matchFilter = (n) => {
+      if (syllabusFilter === 'HIGH') return n.high;
+      if (syllabusFilter === 'REV') return isNeedsRevision(n);
+      return true;
+    };
+
+    const html = subj.units.map((u, ui) => {
+      const isCol = !!collapsedUnits[u.id];
+      return `
+      <div class="tree-unit">
+        <div class="tree-header" onclick="toggleUnitCollapse('${u.id}')">
+          <strong style="font-size:0.86rem;">${isCol ? '▶' : '▼'} 📂 ${u.title}</strong>
+          <div style="display:flex; gap:4px;" onclick="event.stopPropagation()">
+            <button class="btn-sm btn-ghost" onclick="promptAddNode('chapter', ${ui})">+ Ch</button>
+            <button class="btn-sm btn-danger" onclick="deleteNode('${ui}')">✕</button>
+          </div>
+        </div>
+        ${isCol ? '' : `<div class="tree-body">
+          ${u.chapters.map((c, ci) => {
+            if (!matchFilter(c) && syllabusFilter !== 'ALL') return '';
+            return `
+              <div class="tree-chapter">
+                <div class="node-top">
+                  <div class="node-title">📘 ${c.title}</div>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn-sm btn-ghost" onclick="promptAddNode('topic', ${ui}, ${ci})">+ Topic</button>
+                    <button class="btn-sm btn-danger" onclick="deleteNode('${ui}-${ci}')">✕</button>
+                  </div>
+                </div>
+                ${renderNodeControls(c, `${ui}-${ci}`)}
+
+                ${c.topics.map((t, ti) => `
+                  <div class="tree-topic">
+                    <div class="node-top">
+                      <div class="node-title" style="font-size:0.8rem;">🔹 ${t.title}</div>
+                      <div style="display:flex; gap:4px;">
+                        <button class="btn-sm btn-ghost" onclick="promptAddNode('subtopic', ${ui}, ${ci}, ${ti})">+ Sub</button>
+                        <button class="btn-sm btn-danger" onclick="deleteNode('${ui}-${ci}-${ti}')">✕</button>
+                      </div>
+                    </div>
+                    ${renderNodeControls(t, `${ui}-${ci}-${ti}`)}
+
+                    ${t.subtopics.map((st, sti) => `
+                      <div class="tree-subtopic">
+                        <div class="node-top">
+                          <div class="node-title" style="font-size:0.76rem; color:#cbd5e1;">↳ ${st.title}</div>
+                          <button class="btn-sm btn-danger" onclick="deleteNode('${ui}-${ci}-${ti}-${sti}')">✕</button>
+                        </div>
+                        ${renderNodeControls(st, `${ui}-${ci}-${ti}-${sti}`)}
+                      </div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>`;
+          }).join('')}
+        </div>`}
+      </div>`;
+    }).join('');
+
+    document.getElementById('syllabusTreeContainer').innerHTML = html || '<div class="card">No units yet. Click "+ Unit" to add!</div>';
+  }
+
+  function getNodeByPath(path) {
+    const subj = state.subjects.find(s => s.id === activeSubjId);
+    const p = path.split('-').map(Number);
+    if (p.length === 2) return subj.units[p[0]].chapters[p[1]];
+    if (p.length === 3) return subj.units[p[0]].chapters[p[1]].topics[p[2]];
+    if (p.length === 4) return subj.units[p[0]].chapters[p[1]].topics[p[2]].subtopics[p[3]];
+  }
+
+  function cycleStage(path) {
+    const n = getNodeByPath(path);
+    n.stage = (n.stage + 1) % STAGES.length;
+    n.updatedAt = Date.now();
+    saveState(); renderSyllabus();
+  }
+  function toggleProp(path, prop) {
+    const n = getNodeByPath(path);
+    n[prop] = !n[prop];
+    saveState(); renderSyllabus();
+  }
+  function markRevised(path) {
+    const n = getNodeByPath(path);
+    n.stage = 4; n.updatedAt = Date.now();
+    saveState(); renderSyllabus();
+  }
+
+  function promptAddSubject() {
+    const name = prompt('New Subject Name:');
+    if (!name) return;
+    const id = 's_' + Date.now();
+    state.subjects.push({ id, name, units: [] });
+    activeSubjId = id;
+    saveState(); renderAll();
+  }
+
+  function promptAddNode(level, ui, ci, ti) {
+    const title = prompt(`Enter ${level.toUpperCase()} name:`);
+    if (!title) return;
+    const subj = state.subjects.find(s => s.id === activeSubjId);
+    const base = { id: 'n_' + Date.now(), title, stage: 0, board: false, cuet: false, high: false, updatedAt: Date.now() };
+    if (level === 'unit') subj.units.push({ id: 'u_' + Date.now(), title, chapters: [] });
+    if (level === 'chapter') subj.units[ui].chapters.push({ ...base, topics: [] });
+    if (level === 'topic') subj.units[ui].chapters[ci].topics.push({ ...base, subtopics: [] });
+    if (level === 'subtopic') subj.units[ui].chapters[ci].topics[ti].subtopics.push(base);
+    saveState(); renderSyllabus();
+  }
+
+  function deleteNode(path) {
+    if (!confirm('Delete this item?')) return;
+    const subj = state.subjects.find(s => s.id === activeSubjId);
+    const p = path.split('-').map(Number);
+    if (p.length === 1) subj.units.splice(p[0], 1);
+    if (p.length === 2) subj.units[p[0]].chapters.splice(p[1], 1);
+    if (p.length === 3) subj.units[p[0]].chapters[p[1]].topics.splice(p[2], 1);
+    if (p.length === 4) subj.units[p[0]].chapters[p[1]].topics[p[2]].subtopics.splice(p[3], 1);
+    saveState(); renderSyllabus();
+  }
+
+  function switchPyqSubTab(sub) {
+    ['pre', 'ana', 'mock'].forEach(k => {
+      document.getElementById('pyq-sub-' + k).style.display = (k === sub) ? 'block' : 'none';
+    });
+    document.getElementById('segPreBtn').classList.toggle('active', sub === 'pre');
+    document.getElementById('segAnaBtn').classList.toggle('active', sub === 'ana');
+    document.getElementById('segMockBtn').classList.toggle('active', sub === 'mock');
+  }
+
+  function renderModelChecklist() {
+    const subj = document.getElementById('paperCheckSubj').value;
+    const items = ['JAC Model Set 1', 'JAC Model Set 2', 'JAC Model Set 3', 'PYQ 2026', 'PYQ 2025', 'PYQ 2024', 'PYQ 2023', 'PYQ 2022'];
+    document.getElementById('modelChecklistGrid').innerHTML = items.map(it => {
+      const key = `${subj}_${it}`;
+      const checked = !!state.modelChecks[key];
+      return `
+        <label style="display:flex; align-items:center; gap:7px; background:rgba(255,255,255,0.04); padding:7px 9px; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+          <input type="checkbox" style="width:auto;" ${checked ? 'checked' : ''} onchange="state.modelChecks['${key}']=this.checked; saveState();">
+          <span>${it}</span>
+        </label>`;
+    }).join('');
+  }
+
+  function renderPreloadedPyqs() {
+    const filter = document.getElementById('prePyqSubjFilter').value;
+    const list = state.preloadedPyqs.filter(q => filter === 'ALL' || q.subj === filter);
+    document.getElementById('prePyqList').innerHTML = list.map(q => `
+      <div class="q-item">
+        <div class="q-meta">
+          <span><b>${q.subj}</b> • <span style="color:#fbbf24">${q.year}</span></span>
+          <span class="badge stage-3">${q.marks}</span>
+        </div>
+        <div style="font-size:0.82rem; margin-bottom:6px; ${q.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${q.q}</div>
+        <button class="btn-sm ${q.done ? 'btn-accent' : 'btn-ghost'}" onclick="togglePrePyq('${q.id}')">${q.done ? '✓ Solved' : 'Mark Solved'}</button>
+      </div>`).join('');
+  }
+
+  function togglePrePyq(id) {
+    const item = state.preloadedPyqs.find(x => x.id === id);
+    if (item) item.done = !item.done;
+    saveState(); renderPreloadedPyqs();
+  }
+
+  async function extractTextFromPdf(file) {
+    if (!window.pdfjsLib) throw new Error('PDF.js not loaded yet. Connect internet once or use Paste box.');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let fullText = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      fullText += content.items.map(it => it.str).join(' ') + '\n';
+    }
+    return fullText;
+  }
+
+  async function handlePdfUpload(event, targetMode) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+    try {
+      const docs = [];
+      for (const f of files) {
+        const txt = await extractTextFromPdf(f);
+        docs.push({ name: f.name.replace('.pdf', ''), text: txt });
+        parseAndAddToMock(txt, f.name);
+      }
+      if (targetMode === 'analyzer') {
+        analyzeDocsForRepeats(docs);
+      } else {
+        alert(`✅ ${files.length} PDF(s) parsed & sorted into Mock Slabs!`);
+      }
+    } catch (err) {
+      alert('PDF Error: ' + err.message + '\nTip: Use the direct paste box below!');
+    }
+  }
+
+  function runTextAnalyzer() {
+    const raw = document.getElementById('analyzerPasteBox').value.trim();
+    if (!raw) return alert('Pehle PYQ text paste karein ya PDF upload karein!');
+    const parts = raw.split(/---+/).map((t, i) => ({ name: `Paper ${i + 1}`, text: t }));
+    analyzeDocsForRepeats(parts);
+    parseAndAddToMock(raw, 'Analyzed Paper');
+  }
+
+  function splitIntoQuestions(text) {
+    return text
+      .replace(/(\bQ\.?\s*\d+[\.\):]|\b\d+[\.\)]\s+)/g, '\n$1')
+      .split('\n')
+      .map(s => s.trim())
+      .filter(s => s.length > 22 && s.length < 450);
+  }
+
+  function similarity(a, b) {
+    const stop = new Set(['what','is','the','of','and','in','to','a','for','explain','write','any','with','from']);
+    const wa = new Set(a.toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(w => w.length > 2 && !stop.has(w)));
+    const wb = new Set(b.toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(w => w.length > 2 && !stop.has(w)));
+    if (!wa.size || !wb.size) return 0;
+    let inter = 0;
+    wa.forEach(w => { if (wb.has(w)) inter++; });
+    return inter / Math.min(wa.size, wb.size);
+  }
+
+  function analyzeDocsForRepeats(docs) {
+    const clusters = [];
+    docs.forEach(doc => {
+      const qs = splitIntoQuestions(doc.text);
+      qs.forEach(q => {
+        let matched = clusters.find(c => similarity(c.rep, q) >= 0.55);
+        if (matched) {
+          matched.count++;
+          if (!matched.sources.includes(doc.name)) matched.sources.push(doc.name);
+        } else {
+          clusters.push({ rep: q, count: 1, sources: [doc.name] });
+        }
+      });
+    });
+
+    const repeated = clusters.filter(c => c.count > 1).sort((a, b) => b.count - a.count);
+    const unique = clusters.filter(c => c.count === 1);
+    state.analyzerResult = { repeated, unique };
+    saveState(); renderAnalyzerResults();
+  }
+
+  function renderAnalyzerResults() {
+    const area = document.getElementById('analyzerResultsArea');
+    if (!state.analyzerResult) { area.innerHTML = ''; return; }
+    const { repeated, unique } = state.analyzerResult;
+    area.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span style="color:#fbbf24;">🔥 Most Repeated Questions (${repeated.length})</span></div>
+        ${repeated.length ? repeated.map(r => `
+          <div class="q-item">
+            <div class="q-meta"><span>Repeated <b>${r.count}x</b></span><span>${r.sources.join(', ')}</span></div>
+            <div style="font-size:0.82rem;">${r.rep}</div>
+          </div>`).join('') : '<div style="font-size:0.78rem; color:var(--muted);">No repeated questions found across uploaded papers.</div>'}
+      </div>
+      <div class="card">
+        <div class="card-title"><span style="color:#34d399;">🆕 Unique / New Questions (${unique.length})</span></div>
+        ${unique.slice(0, 25).map(u => `
+          <div class="q-item">
+            <div class="q-meta"><span>1x</span><span>${u.sources[0]}</span></div>
+            <div style="font-size:0.8rem;">${u.rep}</div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  function clearAnalyzer() {
+    state.analyzerResult = null;
+    document.getElementById('analyzerPasteBox').value = '';
+    saveState(); renderAnalyzerResults();
+  }
+
+  function parseAndAddToMock(text, source) {
+    const qs = splitIntoQuestions(text);
+    qs.forEach(q => {
+      let slab = '3M';
+      if (/\(A\)|\(a\)|\[1\]|1\s*mark|mcq|choose the correct/i.test(q)) slab = 'MCQ';
+      else if (/\[2\]|\(2\s*marks?\)|2\s*marks?|very short|define\b/i.test(q)) slab = '2M';
+      else if (/\[5\]|\(5\s*marks?\)|5\s*marks?|long answer|distinguish between|explain in detail/i.test(q)) slab = '5M';
+      else if (/\[3\]|\(3\s*marks?\)|3\s*marks?/i.test(q)) slab = '3M';
+
+      state.mockQuestions.unshift({ id: 'mq_' + Math.random().toString(36).slice(2,8), slab, text: q, source, done: false });
+    });
+    saveState(); renderMockSlabs();
+  }
+
+  function selectMockSlab(slab) {
+    activeMockSlab = slab;
+    ['MCQ', '2M', '3M', '5M'].forEach(s => {
+      document.getElementById('slabBtn-' + s).classList.toggle('active', s === slab);
+    });
+    renderMockSlabs();
+  }
+
+  function changeMockSlab(id, newSlab) {
+    const q = state.mockQuestions.find(x => x.id === id);
+    if (q) q.slab = newSlab;
+    saveState(); renderMockSlabs();
+  }
+
+  function renderMockSlabs() {
+    ['MCQ', '2M', '3M', '5M'].forEach(s => {
+      document.getElementById('cnt-' + s).textContent = state.mockQuestions.filter(q => q.slab === s).length;
+    });
+    document.getElementById('mockTotalBadge').textContent = state.mockQuestions.length + ' Qs';
+    const filtered = state.mockQuestions.filter(q => q.slab === activeMockSlab);
+    document.getElementById('mockSlabList').innerHTML = filtered.length ? filtered.map(q => `
+      <div class="q-item">
+        <div class="q-meta">
+          <span>${q.source}</span>
+          <select style="width:auto; padding:2px 6px; font-size:0.7rem;" onchange="changeMockSlab('${q.id}', this.value)">
+            ${['MCQ','2M','3M','5M'].map(s => `<option value="${s}" ${s===q.slab?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div style="font-size:0.82rem; margin-bottom:6px; ${q.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${q.text}</div>
+        <button class="btn-sm ${q.done ? 'btn-accent' : 'btn-ghost'}" onclick="qToggleDone('${q.id}')">${q.done ? '✓ Practiced' : 'Mark Practiced'}</button>
+      </div>`).join('') : '<div style="font-size:0.78rem; color:var(--muted);">Is slab mein abhi koi question nahi hai. Upar se PDF upload ya paste karein!</div>';
+  }
+
+  function qToggleDone(id) {
+    const q = state.mockQuestions.find(x => x.id === id);
+    if (q) q.done = !q.done;
+    saveState(); renderMockSlabs();
+  }
+
+  function renderTools() {
+    const steps = ['Topic Decided', 'File Written', 'Viva Ready', 'Submitted'];
+    document.getElementById('practicalList').innerHTML = Object.keys(state.practicals).map(subj => `
+      <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+        <div style="font-size:0.82rem; font-weight:700; margin-bottom:5px;">${subj}</div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          ${steps.map((st, idx) => {
+            const on = state.practicals[subj][idx];
+            return `<span class="badge ${on ? 'tag-on' : ''}" onclick="togglePractical('${subj}', ${idx})">${on ? '✓ ' : ''}${st}</span>`;
+          }).join('')}
+        </div>
+      </div>`).join('');
+
+    document.getElementById('vaultList').innerHTML = state.vault.map(v => `
+      <div class="q-item">
+        <div class="q-meta"><span><b>${v.subj}</b> • ${v.type}</span><span style="color:#fca5a5; cursor:pointer;" onclick="deleteVault('${v.id}')">Delete</span></div>
+        <div style="font-size:0.82rem;">${v.text}</div>
+      </div>`).join('');
+  }
+
+  function togglePractical(subj, idx) {
+    state.practicals[subj][idx] = !state.practicals[subj][idx];
+    saveState(); renderTools();
+  }
+
+  function addVaultItem() {
+    const subj = document.getElementById('vaultSubject').value;
+    const type = document.getElementById('vaultType').value;
+    const text = document.getElementById('vaultText').value.trim();
+    if (!text) return;
+    state.vault.unshift({ id: 'v_' + Date.now(), subj, type, text });
+    document.getElementById('vaultText').value = '';
+    saveState(); renderTools();
+  }
+
+  function deleteVault(id) {
+    state.vault = state.vault.filter(v => v.id !== id);
+    saveState(); renderTools();
+  }
+
+  function downloadJsonBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `JAC_CUET_Backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function copyBackupToClipboard() {
+    const code = JSON.stringify(state);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).then(() => alert('📋 Backup code copied! Paste it in WhatsApp or Notes to keep it safe.'));
+    } else {
+      document.getElementById('restoreCodeBox').value = code;
+      alert('Backup code pasted into the box below—select all & copy!');
+    }
+  }
+
+  function restoreFromCode() {
+    try {
+      const parsed = JSON.parse(document.getElementById('restoreCodeBox').value.trim());
+      if (!parsed.subjects) throw new Error('Invalid backup format');
+      state = parsed;
+      saveState(); renderAll();
+      alert('✅ Data successfully restored!');
+    } catch (e) {
+      alert('Invalid backup code!');
+    }
+  }
+
+  function buildWeeklyReport() {
+    const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+    const weekLogs = state.dailyLogs.filter(l => l.date >= weekAgo);
+    const totalHrs = (weekLogs.reduce((a, b) => a + b.mins, 0) / 60).toFixed(1);
+    const solvedPyqs = state.preloadedPyqs.filter(q => q.done).length;
+    document.getElementById('weeklyReportContent').innerHTML = `
+      <p><b>📅 Last 7 Days Study Time:</b> ${totalHrs} Hours (${weekLogs.length} sessions)</p>
+      <p><b>✅ JAC PYQs Solved:</b> ${solvedPyqs} / ${state.preloadedPyqs.length}</p>
+      <p><b>⚡ Mock Slab Questions Ready:</b> ${state.mockQuestions.length}</p>
+      <hr style="border-color:var(--border); margin:8px 0;">
+      <b>Recent Study Logs:</b>
+      <ul style="padding-left:18px; margin-top:4px;">
+        ${weekLogs.slice(0, 8).map(l => `<li>${l.date}: <b>${l.subj}</b> (${l.mins}m) - ${l.note}</li>`).join('') || '<li>No sessions logged this week yet.</li>'}
+      </ul>`;
+  }
+
+  function populateSubjectDropdowns() {
+    const opts = state.subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+    ['pomoSubjectSelect', 'logSubject', 'paperCheckSubj', 'vaultSubject'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = opts;
+    });
+    const pyqFilter = document.getElementById('prePyqSubjFilter');
+    if (pyqFilter) pyqFilter.innerHTML = `<option value="ALL">All Subjects</option>` + opts;
+  }
+
+  function renderAll() {
+    if (storageBlocked) {
+      document.getElementById('storageWarnBanner').style.display = 'block';
+    }
+    updateCountdowns();
+    populateSubjectDropdowns();
+    renderDashboard();
+    renderSyllabus();
+    renderModelChecklist();
+    renderPreloadedPyqs();
+    renderAnalyzerResults();
+    renderMockSlabs();
+    renderTools();
+  }
+
+  window.addEventListener('DOMContentLoaded', renderAll);
+  renderAll();
+</script>
+</body>
+</html>
