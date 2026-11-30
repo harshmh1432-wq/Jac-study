@@ -1,8 +1,17 @@
 {
   "name": "JAC & CUET 2027 Command Center",
   "short_name": "JAC+CUET '27",
-  "start_url": "index.html",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#090d16",
-  "theme_color": "#090d16"
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23090d16'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%236366f1' stroke-width='36'/%3E%3Ccircle cx='256' cy='256' r='90' fill='%2310b981'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

@@ -4,14 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23090d16'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%236366f1' stroke-width='36'/%3E%3Ccircle cx='256' cy='256' r='90' fill='%2310b981'/%3E%3C/svg%3E" />
   <title>JAC & CUET 2027 Command Center</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
       --bg: #090d16;
-      --surface: rgba(20, 27, 45, 0.88);
-      --card: rgba(30, 41, 66, 0.68);
-      --border: rgba(255, 255, 255, 0.1);
+      --surface: rgba(20, 27, 45, 0.9);
+      --card: rgba(30, 41, 66, 0.7);
+      --border: rgba(255, 255, 255, 0.11);
       --primary: #6366f1;
       --accent: #10b981;
       --warn: #f59e0b;
@@ -26,23 +30,23 @@
       background: radial-gradient(circle at top right, #17203c, #090d16 55%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 88px;
+      padding-bottom: 90px;
       overflow-x: hidden;
     }
 
     header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(9, 13, 22, 0.94);
+      background: rgba(9, 13, 22, 0.95);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 11px 14px;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+    .brand { font-size: 1.02rem; font-weight: 800; letter-spacing: 0.3px; display: flex; align-items: center; gap: 7px; }
     .brand span { background: linear-gradient(135deg, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .streak-pill {
       background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fbbf24; padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      color: #fbbf24; padding: 4px 9px; border-radius: 99px; font-size: 0.75rem; font-weight: 700;
     }
 
     .warn-banner {
@@ -50,25 +54,25 @@
       color: #fde68a; font-size: 0.74rem; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px;
     }
 
-    .countdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .cd-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 7px 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
     }
-    .cd-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .cd-days { font-size: 1.05rem; font-weight: 800; color: #fff; }
-    .cd-sub { font-size: 0.68rem; color: var(--accent); }
+    .cd-label { font-size: 0.63rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .cd-days { font-size: 0.96rem; font-weight: 800; color: #fff; }
+    .cd-sub { font-size: 0.62rem; color: var(--accent); }
 
-    main { padding: 14px; max-width: 740px; margin: 0 auto; }
+    main { padding: 13px; max-width: 740px; margin: 0 auto; }
     .tab-view { display: none; animation: fadeIn 0.2s ease; }
     .tab-view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; margin-bottom: 14px;
+      padding: 14px; margin-bottom: 13px;
     }
-    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 0.93rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     button {
       border: none; border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 600;
@@ -108,7 +112,8 @@
     .sub-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .tree-unit { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: rgba(15, 21, 36, 0.75); overflow: hidden; }
-    .tree-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); cursor: pointer; }
+    .tree-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); cursor: pointer; gap: 8px; }
+    .marks-pill { background: rgba(99, 102, 241, 0.22); border: 1px solid rgba(99, 102, 241, 0.45); color: #c7d2fe; font-size: 0.68rem; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
     .tree-body { padding: 8px 10px; border-top: 1px solid var(--border); }
     .tree-chapter { margin-left: 4px; border-left: 2px solid rgba(99, 102, 241, 0.45); padding-left: 10px; margin-bottom: 10px; }
     .tree-topic { margin-left: 6px; border-left: 1px dashed rgba(255,255,255,0.2); padding-left: 9px; margin-top: 6px; }
@@ -130,7 +135,6 @@
     .tag-on { background: rgba(16, 185, 129, 0.22); color: #34d399; border-color: #10b981; }
     .tag-hi { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
     .tag-rev { background: rgba(245, 158, 11, 0.28); color: #fde047; border-color: #f59e0b; }
-    .tag-opt { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
 
     .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
     .seg-btn { background: transparent; color: var(--muted); padding: 7px; font-size: 0.78rem; border-radius: 9px; }
@@ -175,22 +179,30 @@
   <header>
     <div class="top-bar">
       <div class="brand">🎯 <span>JAC + CUET '27</span></div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <span class="streak-pill" id="streakBadge">🔥 0 Day Streak</span>
+      <div style="display:flex; gap:5px; align-items:center;">
+        <button id="installPwaBtn" class="btn-accent btn-sm" style="display:none;" onclick="triggerPwaInstall()">📲 Install</button>
+        <span class="streak-pill" id="streakBadge">🔥 0d</span>
         <button class="btn-ghost btn-sm" onclick="openModal('reportModal')">📊 Report</button>
       </div>
     </div>
     <div class="countdown-grid">
       <div class="cd-box" onclick="editExamDates()">
         <div>
-          <div class="cd-label">JAC 12th Boards</div>
+          <div class="cd-label">Pre-Boards</div>
+          <div class="cd-sub" id="preDateLabel">07 Dec 2026</div>
+        </div>
+        <div class="cd-days" id="preDaysLeft">--d</div>
+      </div>
+      <div class="cd-box" onclick="editExamDates()">
+        <div>
+          <div class="cd-label">JAC Boards</div>
           <div class="cd-sub" id="jacDateLabel">15 Feb 2027</div>
         </div>
         <div class="cd-days" id="jacDaysLeft">--d</div>
       </div>
       <div class="cd-box" onclick="editExamDates()">
         <div>
-          <div class="cd-label">CUET UG 2027</div>
+          <div class="cd-label">CUET UG '27</div>
           <div class="cd-sub" id="cuetDateLabel">15 May 2027</div>
         </div>
         <div class="cd-days" id="cuetDaysLeft">--d</div>
@@ -200,14 +212,14 @@
 
   <main>
     <div id="storageWarnBanner" class="warn-banner">
-      ⚠️ <b>Temp Mode:</b> Direct File Manager (<code>content://</code>) se kholne par browser permanent save block karta hai. Permanent save ke liye Chrome mein <code>file:///sdcard/Download/index.html</code> kholein ya APK banayein!
+      ⚠️ <b>Temp Mode:</b> Browser ne direct local file par storage block kiya hai. GitHub Pages link ya <code>file:///sdcard/Download/index.html</code> se kholein!
     </div>
 
     <!-- TAB 1: DASHBOARD -->
     <section id="tab-dash" class="tab-view active">
       <div class="card">
         <div class="card-title">
-          <span>📈 Syllabus Mastery (All 5 JAC Subjects)</span>
+          <span>📈 Official JCERT Syllabus Mastery</span>
           <span id="overallPct" style="color:var(--accent); font-weight:800;">0%</span>
         </div>
         <div id="subjectProgressList"></div>
@@ -277,7 +289,7 @@
           </div>
         </div>
         <div style="font-size:0.7rem; color:var(--muted); margin-top:7px;">
-          Tap stage badge: <b>Not Started → One-Shot → Notes → PYQs → Revised</b> • Tap Unit header to collapse/expand
+          Tap stage: <b>Not Started → One-Shot → Notes → PYQs → Revised</b> • Official JCERT '26–27 Blueprint
         </div>
       </div>
 
@@ -287,7 +299,7 @@
     <!-- TAB 3: PYQ & AUTO-SLAB MOCK -->
     <section id="tab-pyq" class="tab-view">
       <div class="seg-tabs">
-        <button class="seg-btn active" id="segPreBtn" onclick="switchPyqSubTab('pre')">📚 JAC PYQs</button>
+        <button class="seg-btn active" id="segPreBtn" onclick="switchPyqSubTab('pre')">📚 JAC PYQs (240+)</button>
         <button class="seg-btn" id="segAnaBtn" onclick="switchPyqSubTab('ana')">🔍 5-Yr Analyzer</button>
         <button class="seg-btn" id="segMockBtn" onclick="switchPyqSubTab('mock')">⚡ Mock Slabs</button>
       </div>
@@ -303,9 +315,20 @@
 
         <div class="card">
           <div class="card-title">
-            <span>🔥 Important JAC Questions Bank</span>
-            <select id="prePyqSubjFilter" onchange="renderPreloadedPyqs()" style="width:auto; padding:4px 8px; font-size:0.76rem;"></select>
+            <span>🔥 JAC 2025 Papers & Model Bank</span>
+            <span id="prePyqCountBadge" style="font-size:0.74rem; color:#34d399;">0 Qs</span>
           </div>
+          <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:6px; margin-bottom:8px;">
+            <select id="prePyqSubjFilter" onchange="renderPreloadedPyqs()" style="padding:6px 8px; font-size:0.76rem;"></select>
+            <select id="prePyqTypeFilter" onchange="renderPreloadedPyqs()" style="padding:6px 8px; font-size:0.76rem;">
+              <option value="ALL">All Types (MCQ/2M/3M/5M)</option>
+              <option value="MCQ">MCQ / 1 Mark</option>
+              <option value="2M">2 Marks (VSA)</option>
+              <option value="3M">3 Marks (Short)</option>
+              <option value="5M">5 Marks (Long)</option>
+            </select>
+          </div>
+          <input type="text" id="prePyqSearch" oninput="renderPreloadedPyqs()" placeholder="Search questions (e.g. Goodwill, Fayol, Bayes, Letter)..." style="margin-bottom:10px; padding:7px 10px; font-size:0.8rem;" />
           <div id="prePyqList"></div>
         </div>
       </div>
@@ -333,9 +356,13 @@
             <span>⚡ Auto-Slab Quick Mock Mode</span>
             <span id="mockTotalBadge" style="font-size:0.75rem; color:#34d399;">0 Qs</span>
           </div>
+          <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:6px; margin-bottom:8px;">
+            <select id="mockSubjFilter" onchange="renderMockSlabs()" style="padding:6px 8px; font-size:0.76rem;"></select>
+            <button class="btn-sm btn-warn" onclick="shuffleMockSlab()">🎲 Shuffle Questions</button>
+          </div>
           <input type="file" accept=".pdf" multiple onchange="handlePdfUpload(event, 'mock')" style="margin-bottom:8px;" />
           <div style="display:flex; gap:6px; margin-bottom:10px;">
-            <input type="text" id="mockQuickPaste" placeholder="Ya koi question / paper text paste karein..." />
+            <input type="text" id="mockQuickPaste" placeholder="Ya koi naya question paste karein..." />
             <button class="btn-sm" onclick="parseAndAddToMock(document.getElementById('mockQuickPaste').value, 'Manual Paste'); document.getElementById('mockQuickPaste').value='';">Auto-Sort</button>
           </div>
 
@@ -350,11 +377,29 @@
       </div>
     </section>
 
-    <!-- TAB 4: VAULT, PRACTICALS & BACKUP -->
+    <!-- TAB 4: VAULT, PRACTICALS & CLOUD BACKUP -->
     <section id="tab-tools" class="tab-view">
       <div class="card">
-        <div class="card-title"><span>🎓 Practical & Project Tracker (Feb 2027)</span></div>
+        <div class="card-title"><span>🎓 Practical & Project Tracker (JCERT Blueprint)</span></div>
         <div id="practicalList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>☁️ Free Cloud Sync (Anti-Delete Protection)</span>
+          <span id="cloudStatusBadge" style="font-size:0.7rem; color:var(--accent);">Ready</span>
+        </div>
+        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">
+          Agar aap phone storage clear karte rehte hain, toh <b>Save to Cloud</b> dabayein aur apna <b>Cloud Sync ID</b> kahin note kar lein. Data clear hone ke baad wahi ID daalkar <b>Load from Cloud</b> karein!
+        </p>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" id="cloudSyncIdInput" placeholder="Auto-generated Sync ID (ya apna ID paste karein)" />
+          <button class="btn-sm btn-ghost" onclick="copyCloudId()">Copy ID</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn-accent" onclick="cloudSave()">☁️ Save to Cloud</button>
+          <button class="btn-warn" onclick="cloudLoad()">⬇️ Load from Cloud</button>
+        </div>
       </div>
 
       <div class="card">
@@ -373,16 +418,13 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>💾 Backup & Restore (APK Safe)</span></div>
-        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
-          Apna data safe rakhne ke liye JSON file download karein ya 1-Click Copy karke WhatsApp/Notes mein save rakhein.
-        </p>
+        <div class="card-title"><span>💾 Offline File & Code Backup</span></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-          <button class="btn-accent" onclick="downloadJsonBackup()">⬇ Download .JSON</button>
-          <button class="btn-warn" onclick="copyBackupToClipboard()">📋 Copy Backup Code</button>
+          <button class="btn-ghost" onclick="downloadJsonBackup()">⬇ Download .JSON</button>
+          <button class="btn-ghost" onclick="copyBackupToClipboard()">📋 Copy Code</button>
         </div>
-        <textarea id="restoreCodeBox" rows="2" placeholder="Restore karne ke liye backup code yahan paste karein..."></textarea>
-        <button class="btn-ghost" style="width:100%; margin-top:6px;" onclick="restoreFromCode()">♻ Restore Data</button>
+        <textarea id="restoreCodeBox" rows="2" placeholder="Offline restore karne ke liye backup code yahan paste karein..."></textarea>
+        <button class="btn-ghost" style="width:100%; margin-top:6px;" onclick="restoreFromCode()">♻ Restore Offline Data</button>
       </div>
     </section>
   </main>
@@ -391,7 +433,7 @@
     <button class="nav-btn active" onclick="switchTab('dash', this)"><span class="nav-icon">🏠</span>Dashboard</button>
     <button class="nav-btn" onclick="switchTab('syllabus', this)"><span class="nav-icon">🌳</span>Syllabus</button>
     <button class="nav-btn" onclick="switchTab('pyq', this)"><span class="nav-icon">⚡</span>PYQ & Mock</button>
-    <button class="nav-btn" onclick="switchTab('tools', this)"><span class="nav-icon">🧰</span>Vault & Tools</button>
+    <button class="nav-btn" onclick="switchTab('tools', this)"><span class="nav-icon">🧰</span>Vault & Cloud</button>
   </nav>
 
   <div class="modal-backdrop" id="reportModal">
@@ -409,6 +451,26 @@
   </div>
 
 <script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('installPwaBtn');
+    if (btn) btn.style.display = 'inline-block';
+  });
+
+  async function triggerPwaInstall() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById('installPwaBtn').style.display = 'none';
+  }
+
   let memoryFallback = {};
   let storageBlocked = false;
   function safeGet(key) {
@@ -421,11 +483,11 @@
   }
 
   const STAGES = ['Not Started', 'One-Shot', 'Notes Ready', 'PYQs Done', 'Revised'];
-  const STORAGE_KEY = 'jac_cuet_master_v2_full';
+  const STORAGE_KEY = 'jac_cuet_jcert_2027_v4';
   const NOW = Date.now();
 
-  function mkNode(title, high = false, opt = false, topics = []) {
-    return { id: 'n_' + Math.random().toString(36).slice(2, 8), title, stage: 0, board: false, cuet: false, high, opt, updatedAt: NOW, topics };
+  function mkNode(title, high = false, topics = []) {
+    return { id: 'n_' + Math.random().toString(36).slice(2, 8), title, stage: 0, board: false, cuet: false, high, updatedAt: NOW, topics };
   }
   function mkTopic(title, high = false, subtopics = []) {
     return { id: 't_' + Math.random().toString(36).slice(2, 8), title, stage: 0, board: false, cuet: false, high, updatedAt: NOW, subtopics };
@@ -434,126 +496,98 @@
     return { id: 'st_' + Math.random().toString(36).slice(2, 8), title, stage: 0, board: false, cuet: false, high, updatedAt: NOW };
   }
 
-  // COMPLETE LOCKED SYLLABUS FROM USER'S EXACT BOOKS + OFFICIAL JAC ENGLISH CORE
+  const EMBEDDED_PYQS = [{"id": "pq_1", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "1. In the absence of partnership deed interest on partners' capital is allowed at: (A) 5% p.a. (B) 6% p.a. (C) at market rate (D) no interest is allowed [Ans: D]", "done": false}, {"id": "pq_2", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "2. Which of the following items will not be shown in the debit side of Profit & Loss Appropriation Account? (A) Interest on capital (B) Commission of partners (C) Interest on drawing (D) Remuneration to partners [Ans: C]", "done": false}, {"id": "pq_3", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "3. The monetary value of reputation of business is called: (A) Goodwill (B) Superprofit (C) Surplus (D) Abnormal profit [Ans: A]", "done": false}, {"id": "pq_4", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "4. Which of the following is not included in capital employed? (A) Tangible Asset (B) Fictitious Asset (C) Intangible Asset (D) None of these [Ans: B]", "done": false}, {"id": "pq_5", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "5. Profit on revaluation is distributed among old partners in: (A) New ratio (B) Sacrificing ratio (C) Old ratio (D) None of these [Ans: C]", "done": false}, {"id": "pq_6", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "6. Which one is the result of change in Partnership Deed? (A) Reconstitution of firm (B) Dissolution of firm (C) Amalgamation of firm (D) None of these [Ans: A]", "done": false}, {"id": "pq_7", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "7. Revaluation Account is: (A) Personal Account (B) Real Account (C) Nominal Account (D) None of these [Ans: C]", "done": false}, {"id": "pq_8", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "8. Which of the following assets is compulsorily revalued at the time of admission of a new partner? (A) Stock (B) Fixed Assets (C) Investment (D) All of these [Ans: D]", "done": false}, {"id": "pq_9", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "9. Gaining ratio is computed at the time of ____ of a partner: (A) Admission (B) Retirement (C) Death (D) Both (B) and (C) [Ans: D]", "done": false}, {"id": "pq_10", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "10. X, Y and Z are equal partners in a firm. Y retires and remaining partners decide to share profit in the ratio of 5:4. The gaining ratio will be: (A) 1:1 (B) 2:1 (C) 5:4 (D) 1:2 [Ans: B]", "done": false}, {"id": "pq_11", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "11. On dissolution of a firm all the assets are transferred to realisation account at: (A) Book value (B) Market value (C) Book or market value whichever is less (D) None of these [Ans: A]", "done": false}, {"id": "pq_12", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "12. The balance left in the Capital A/c on the dissolution of a firm is transferred to: (A) Realisation A/c (B) Bank A/c (C) Profit & Loss A/c (D) None of these [Ans: B]", "done": false}, {"id": "pq_13", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "13. The nominal capital is known as: (A) Authorized capital (B) Registered capital (C) Both (A) and (B) (D) None of these [Ans: C]", "done": false}, {"id": "pq_14", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "14. If equity share of Rs. 10 each is issued at Rs. 12 each, it is called: (A) issued at par (B) issued at premium (C) issued at discount (D) none of these [Ans: B]", "done": false}, {"id": "pq_15", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "15. Premium on issue of shares is shown in which side of Balance Sheet? (A) Assets (B) Liabilities (C) Both (A) and (B) (D) None of these [Ans: B]", "done": false}, {"id": "pq_16", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "16. Balance of Forfeited Share Account after reissue of forfeited shares is transferred to: (A) Profit & Loss A/c (B) Capital Reserve A/c (C) General Reserve A/c (D) None of these [Ans: B]", "done": false}, {"id": "pq_17", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "17. When shares are forfeited, the Share Capital A/c is debited with: (A) Nominal value (B) Market value (C) Called up value (D) Paid-up value [Ans: C]", "done": false}, {"id": "pq_18", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "18. Generally debentures are: (A) Secured (B) Partly secured (C) Unsecured (D) None of these [Ans: A]", "done": false}, {"id": "pq_19", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "19. For the company, discount on issue of debentures is a: (A) Fictitious Asset (B) Liability (C) Profit (D) None of these [Ans: A]", "done": false}, {"id": "pq_20", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "20. A collateral security is a: (A) first security (B) subsidiary security (C) normal security (D) none of these [Ans: B]", "done": false}, {"id": "pq_21", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "21. If debentures purchased in open market are not immediately cancelled, these are: (A) Current Assets (B) Current liabilities (C) Investment (D) Fixed Assets [Ans: C]", "done": false}, {"id": "pq_22", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "22. Under current asset on the asset side of the balance sheet of a company ____ is included: (A) Sundry Debtors (B) Cash in hand (C) Stock (D) All of these [Ans: D]", "done": false}, {"id": "pq_23", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "23. Balance Sheet of companies is now prepared in: (A) Horizontal form (B) Vertical form (C) Both (A) and (B) (D) None of these [Ans: B]", "done": false}, {"id": "pq_24", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "24. When Financial statements of two or more organisations are analysed, it is called: (A) Internal firm analysis (B) Inter-firm analysis (C) Vertical analysis (D) None of these [Ans: B]", "done": false}, {"id": "pq_25", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "25. Which of the following is the limitation of financial analysis? (A) Window dressing (B) Basis of valuation (C) Lack of accuracy (D) All of these [Ans: D]", "done": false}, {"id": "pq_26", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "26. The term 'Quick Asset' does not include: (A) Stock (B) Debtor (C) Bills Receivable (D) Cash & Bank Balance [Ans: A]", "done": false}, {"id": "pq_27", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "27. Operating ratio is: (A) Profitability ratio (B) Activity ratio (C) Solvency ratio (D) None of these [Ans: A]", "done": false}, {"id": "pq_28", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "28. The ideal current ratio is: (A) 2:1 (B) 1:2 (C) 3:2 (D) 3:4 [Ans: A]", "done": false}, {"id": "pq_29", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "29. Cash flow statement is prepared from: (A) Balance Sheet (B) Profit & Loss A/c (C) Additional information (D) All of these [Ans: D]", "done": false}, {"id": "pq_30", "subj": "Accountancy", "year": "JAC 2025", "marks": "MCQ", "q": "30. Increase in share premium is: (A) Source of cash (B) Application of cash (C) Decrease of fund (D) None of these [Ans: A]", "done": false}, {"id": "pq_31", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "31. What is Partnership Deed?", "done": false}, {"id": "pq_32", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "32. A and B are partners sharing profits and losses in the ratio of 3:1. They admit C into partnership giving him 1/6th share in profits. Calculate the new profit sharing ratio.", "done": false}, {"id": "pq_33", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "33. What is meant by dissolution of partnership?", "done": false}, {"id": "pq_34", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "34. What is share forfeiture?", "done": false}, {"id": "pq_35", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "35. What do you mean by Authorised capital?", "done": false}, {"id": "pq_36", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "36. Write two characteristics of Debenture.", "done": false}, {"id": "pq_37", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "37. What are the two basic financial statements of a company?", "done": false}, {"id": "pq_38", "subj": "Accountancy", "year": "JAC 2025", "marks": "2M", "q": "38. State two examples of investing activities.", "done": false}, {"id": "pq_39", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "39. Anshu Ltd. has a current ratio of 3:1. If its inventory is Rs. 30,000 and total current liabilities are Rs. 60,000, find out its Quick ratio.", "done": false}, {"id": "pq_40", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "40. What are the limitations of Financial Statement?", "done": false}, {"id": "pq_41", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "41. Mohan Ltd. forfeited 100 shares of Rs. 10 each, fully called upon which Mr. X has paid only application and allotment money of Rs. 5 per share. All these shares were reissued to Mr. Z at Rs. 9 as fully paid-up. Pass Journal entries.", "done": false}, {"id": "pq_42", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "42. Write three differences between Preference shares and Equity shares.", "done": false}, {"id": "pq_43", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "43. Pass Journal Entries on dissolution: (a) Loan of Rs. 10,000 advanced by a partner refunded (b) Assets realised Rs. 1,25,000 (c) Creditors of Rs. 30,000 paid Rs. 28,000 in full settlement.", "done": false}, {"id": "pq_44", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "44. X, Y and Z share profits in 5:3:2. Z retires and sacrifices 2/3 of his share in favour of X and remaining in favour of Y. Calculate new ratio and gaining ratio.", "done": false}, {"id": "pq_45", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "45. Mention the various matters that are adjusted at the time of admission of a partner.", "done": false}, {"id": "pq_46", "subj": "Accountancy", "year": "JAC 2025", "marks": "3M", "q": "46. On 1st April 2023 A's capital was Rs. 1,00,000. On 1st October he introduced Rs. 50,000 as further capital. Calculate interest on capital @ 6% p.a.", "done": false}, {"id": "pq_47", "subj": "Accountancy", "year": "JAC 2025", "marks": "5M", "q": "47. A and B are equal partners (Capitals Rs. 40,000 & Rs. 50,000). Interest on capital @ 6% p.a. and salary Rs. 1,000 to B. Profit before interest after B's salary was Rs. 6,000. Prepare P&L Appropriation A/c.", "done": false}, {"id": "pq_48", "subj": "Accountancy", "year": "JAC 2025", "marks": "5M", "q": "48. A, B and C share profits in 3:2:1. C retires. Create 5% RDD on Debtors (10,000), depreciate Stock (6,000) by 10% and Machinery (6,000) by 20%, revalue Building (14,000) at Rs. 15,100. Prepare Revaluation A/c & Partners' Capital A/c.", "done": false}, {"id": "pq_49", "subj": "Accountancy", "year": "JAC 2025", "marks": "5M", "q": "49. A, B and C (5:3:2) dissolve firm. Debtors Rs. 200 proved bad, B/R (300) paid in full, Stock (1,750) realised Rs. 1,700, Furniture (450) taken by B at book value, realisation expenses Rs. 200. Prepare Realisation A/c.", "done": false}, {"id": "pq_50", "subj": "Accountancy", "year": "JAC 2025", "marks": "5M", "q": "50. Aayansh Ltd. issued 20,000 shares of Rs. 100 each (App Rs. 20, Allot Rs. 30, Call Rs. 50). Applications received for 18,000 shares. All money received except 300 shares on First & Final call. Pass journal entries.", "done": false}, {"id": "pq_51", "subj": "Accountancy", "year": "JAC 2025", "marks": "5M", "q": "51. What is Ratio Analysis? What are the objects of ratio analysis?", "done": false}, {"id": "pq_52", "subj": "Accountancy", "year": "JAC 2025", "marks": "5M", "q": "52. Calculate Cash Flow from Investing Activities: Land & Building (2,00,000 -> 2,50,000; Dep 10,000), Plant (1,05,000 -> 1,00,000; Dep 5,000), Furniture (70,000 -> 80,000).", "done": false}, {"id": "pq_53", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "1. Management is: (A) Art (B) Science (C) Both Art and Science (D) None of these [Ans: C]", "done": false}, {"id": "pq_54", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "2. Co-ordination is: (A) function of management (B) the essence of management (C) an objective of management (D) none of these [Ans: B]", "done": false}, {"id": "pq_55", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "3. Policy formulation is the function of: (A) top level managers (B) middle level managers (C) operational management (D) all of these [Ans: A]", "done": false}, {"id": "pq_56", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "4. Principle(s) of management is/are: (A) Dynamic (B) Flexible (C) Universal (D) All of these [Ans: D]", "done": false}, {"id": "pq_57", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "5. 'Management is a profession.' This statement is of: (A) George R. Terry (B) American Management Association (C) Henry Fayol (D) None [Ans: B]", "done": false}, {"id": "pq_58", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "6. Mental revolution is the essence of: (A) Scientific management (B) Combination (C) Rationalisation (D) All of these [Ans: A]", "done": false}, {"id": "pq_59", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "7. A good plan is: (A) expensive (B) time consuming (C) flexible (D) rigid [Ans: C]", "done": false}, {"id": "pq_60", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "8. Management itself expands: (A) through delegation (B) through centralisation (C) through decentralisation (D) through all of these [Ans: C]", "done": false}, {"id": "pq_61", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "9. Human resource management includes: (A) recruitment (B) selection (C) training (D) all of these [Ans: D]", "done": false}, {"id": "pq_62", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "10. Method(s) of training is/are: (A) job rotation (B) on-the-job training (C) apprenticeship training (D) all of these [Ans: D]", "done": false}, {"id": "pq_63", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "11. The leader is: (A) by birth (B) made (C) both by birth and made (D) none of these [Ans: C]", "done": false}, {"id": "pq_64", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "12. For effective communication ____ is necessary: (A) Clarity (B) Courtesy (C) Continuity (D) All of these [Ans: D]", "done": false}, {"id": "pq_65", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "13. Effective controlling is: (A) Static (B) Pre-determined (C) Dynamic (D) None of these [Ans: C]", "done": false}, {"id": "pq_66", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "14. What means 'one plan, one boss'? (A) Unity of command (B) Unity of direction (C) Gang plank (D) Centralisation [Ans: B]", "done": false}, {"id": "pq_67", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "15. The cheapest source of finance is: (A) Debenture (B) Equity share capital (C) Preference share (D) Retained earning [Ans: D]", "done": false}, {"id": "pq_68", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "16. Capital market deals in: (A) short-term funds (B) medium-term funds (C) long-term funds (D) none of these [Ans: C]", "done": false}, {"id": "pq_69", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "17. ____ deals in new issued shares: (A) Secondary market (B) Primary market (C) Both (D) None [Ans: B]", "done": false}, {"id": "pq_70", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "18. For business, marketing is: (A) Compulsory (B) Necessary (C) Unnecessary (D) Luxury [Ans: B]", "done": false}, {"id": "pq_71", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "19. The characteristic(s) of a good brand is/are: (A) short name (B) memorable (C) attractive (D) all of these [Ans: D]", "done": false}, {"id": "pq_72", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "20. New Economic Policy was declared in: (A) July 1990 (B) July 1992 (C) July 1991 (D) July 2001 [Ans: C]", "done": false}, {"id": "pq_73", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "21. Maximum wide scope is of: (A) brand (B) labelling (C) packaging (D) trademark [Ans: C]", "done": false}, {"id": "pq_74", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "22. Objective(s) of sales promotion is/are: (A) introduce new product (B) attract new customer (C) counter competitor (D) all of these [Ans: D]", "done": false}, {"id": "pq_75", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "23. The machinery for settlement for consumer disputes is: (A) One-tier (B) Three-tier (C) Two-tier (D) None [Ans: B]", "done": false}, {"id": "pq_76", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "24. Centralization refers to: (A) retention of authority (B) distribution of authority (C) creating profit centre (D) opening new centre [Ans: A]", "done": false}, {"id": "pq_77", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "25. Authority cannot be delegated of: (A) Routine work (B) Secret work (C) Ordinary work (D) Easy work [Ans: B]", "done": false}, {"id": "pq_78", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "26. ____ creates liquidity: (A) Organised market (B) Unorganised market (C) Primary market (D) Secondary market [Ans: D]", "done": false}, {"id": "pq_79", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "27. Consumer dispute settlement agency(ies) is/are: (A) District forum (B) State commission (C) National commission (D) All of these [Ans: D]", "done": false}, {"id": "pq_80", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "28. Source of trade credit is: (A) Long-term finance (B) Medium-term finance (C) Short-term finance (D) None [Ans: C]", "done": false}, {"id": "pq_81", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "29. Which order is correct? (A) Recruitment -> Selection -> Training (B) Selection -> Recruitment -> Training (C) Recruitment -> Training -> Selection [Ans: A]", "done": false}, {"id": "pq_82", "subj": "Business Studies", "year": "JAC 2025", "marks": "MCQ", "q": "30. Supervisor is the link between: (A) Top & middle mgmt (B) Workers & middle mgmt (C) Workers & lower mgmt (D) Workers & directors [Ans: C]", "done": false}, {"id": "pq_83", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "31. Define management.", "done": false}, {"id": "pq_84", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "32. Give two examples of non-monetary incentives.", "done": false}, {"id": "pq_85", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "33. Write four elements of marketing mix.", "done": false}, {"id": "pq_86", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "34. What is called fixed capital?", "done": false}, {"id": "pq_87", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "35. What is the last function of management?", "done": false}, {"id": "pq_88", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "36. Which function of management ensures that actual activities conform to planned activities?", "done": false}, {"id": "pq_89", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "37. Define planning.", "done": false}, {"id": "pq_90", "subj": "Business Studies", "year": "JAC 2025", "marks": "2M", "q": "38. Upto what amount does the National Commission redress the grievances?", "done": false}, {"id": "pq_91", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "39. Explain in brief any three characteristics of an ideal plan.", "done": false}, {"id": "pq_92", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "40. 'Co-ordination is the essence of management.' Explain.", "done": false}, {"id": "pq_93", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "41. Write three characteristics of formal communication.", "done": false}, {"id": "pq_94", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "42. Write any three differences between marketing and selling.", "done": false}, {"id": "pq_95", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "43. Explain the following principles of management given by Fayol: (a) Unity of command (b) Order.", "done": false}, {"id": "pq_96", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "44. What do you understand by labelling?", "done": false}, {"id": "pq_97", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "45. Distinguish between brand and trademark.", "done": false}, {"id": "pq_98", "subj": "Business Studies", "year": "JAC 2025", "marks": "3M", "q": "46. Explain various barriers to effective communication.", "done": false}, {"id": "pq_99", "subj": "Business Studies", "year": "JAC 2025", "marks": "5M", "q": "47. Define 'Management'. What are the five main functions of management?", "done": false}, {"id": "pq_100", "subj": "Business Studies", "year": "JAC 2025", "marks": "5M", "q": "48. Explain the rights of consumers under the Consumer Protection Act.", "done": false}, {"id": "pq_101", "subj": "Business Studies", "year": "JAC 2025", "marks": "5M", "q": "49. Describe the internal sources of recruitment.", "done": false}, {"id": "pq_102", "subj": "Business Studies", "year": "JAC 2025", "marks": "5M", "q": "50. Discuss the importance of training.", "done": false}, {"id": "pq_103", "subj": "Business Studies", "year": "JAC 2025", "marks": "5M", "q": "51. What is meant by globalisation? Describe the main features of globalisation.", "done": false}, {"id": "pq_104", "subj": "Business Studies", "year": "JAC 2025", "marks": "5M", "q": "52. Define business risk. Discuss the reasons of business risk.", "done": false}, {"id": "pq_105", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "1. The 10th term of A.P. 2, 5, 8, ... is: (A) 29 (B) 32 (C) 35 (D) 26 [Ans: A]", "done": false}, {"id": "pq_106", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "5. If 15C(3r) = 15C(r+3) then r is: (A) 6 (B) 9 (C) 3 (D) 4 [Ans: C]", "done": false}, {"id": "pq_107", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "6. Number of ways to seat 6 boys around a round table is: (A) 720 (B) 120 (C) 60 (D) 30 [Ans: B]", "done": false}, {"id": "pq_108", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "7. The values of x when det([x, 8], [2, x]) = 0 are: (A) ±4 (B) ±2 (C) ±3 (D) ±5 [Ans: A]", "done": false}, {"id": "pq_109", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "8. If A = [1 2 3], B = [2 3 5] then A + B is: (A) [4 5 6] (B) [1 2 3] (C) [6 5 4] (D) [3 5 8] [Ans: D]", "done": false}, {"id": "pq_110", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "9. If [[x, 1], [2, 3]] = [[4, 1], [2, 3]] then x is: (A) 2 (B) 4 (C) 1 (D) 3 [Ans: B]", "done": false}, {"id": "pq_111", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "10. If A is the set of the word 'eat' then which one is true? (A) e ∈ A (B) A ∈ a (C) t ∉ A (D) at ∈ A [Ans: A]", "done": false}, {"id": "pq_112", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "11. If A = {1, 2, 4, 5} and B = {4, 5, 6, 8} then A ∩ B is: (A) {1,2,4,5} (B) {4,5,6,8} (C) {4, 5} (D) {1,2,4,5,6,8} [Ans: C]", "done": false}, {"id": "pq_113", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "12. Two sets are disjoint if and only if: (A) A ∩ B = φ (B) A ∩ B ≠ φ (C) A - B ≠ φ (D) A - B ≠ B [Ans: A]", "done": false}, {"id": "pq_114", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "15. Integral of (1/x) dx is: (A) log x + c (B) x²/2 + c (C) x³/3 + c (D) log x² [Ans: A]", "done": false}, {"id": "pq_115", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "16. Average of 2, 5, 6, 8 and 9 is: (A) 5 (B) 8 (C) 6 (D) 2 [Ans: C]", "done": false}, {"id": "pq_116", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "17. Median of observations 4, 9, 12, 15, 7, 18 is: (A) 9 (B) 12 (C) 15 (D) None [Ans: D (10.5)]", "done": false}, {"id": "pq_117", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "18. In 5, 7, 6, 7, 8, 6, 7 mode is: (A) 7 (B) 6 (C) 5 (D) 2 [Ans: A]", "done": false}, {"id": "pq_118", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "19. If mode is 36 and median is 32 then mean is: (A) 31 (B) 32 (C) 30 (D) 35 [Ans: C]", "done": false}, {"id": "pq_119", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "20. Geometric mean of 25 and 100 is: (A) 5 (B) 50 (C) 500 (D) 10 [Ans: B]", "done": false}, {"id": "pq_120", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "22. Harmonic mean of 10 and 15 is: (A) 10 (B) 15 (C) 5 (D) 12 [Ans: D]", "done": false}, {"id": "pq_121", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "23. The trend is linear when: (A) Growth is not constant (B) Growth rate is constant (C) Rate of growth is positive (D) None [Ans: B]", "done": false}, {"id": "pq_122", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "24. Trend refers to a long term tendency to: (A) increase only (B) decrease only (C) either increase or decrease (D) none [Ans: C]", "done": false}, {"id": "pq_123", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "25. If an event takes place certainly, the probability will be: (A) +1 (B) -1 (C) 0 (D) 1/2 [Ans: A]", "done": false}, {"id": "pq_124", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "26. Probability of getting numbers more than 3 in a throw of a die: (A) 1/3 (B) 1/5 (C) 1/2 (D) 1/7 [Ans: C]", "done": false}, {"id": "pq_125", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "27. Probability of getting head in tossing a coin: (A) 1/2 (B) 1/4 (C) 1/3 (D) 1/5 [Ans: A]", "done": false}, {"id": "pq_126", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "28. In interpolation (y - 1)^5 = 0 equals: (D) y5 - 5y4 + 10y3 - 10y2 + 5y1 - y0 = 0 [Ans: D]", "done": false}, {"id": "pq_127", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "MCQ", "q": "30. Finding missing value y at x=35 inside table x=[25, 30, 35, 40, 45, 50] is related to: (A) Interpolation (B) Extrapolation [Ans: A]", "done": false}, {"id": "pq_128", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "31. Which term of the A.P. 3, 7, 11, ... will be 59?", "done": false}, {"id": "pq_129", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "32. In how many ways can the letters of the word 'DIRECTOR' be arranged?", "done": false}, {"id": "pq_130", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "33. Differentiate y = 5x^6 + x^2 with respect to x.", "done": false}, {"id": "pq_131", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "34. Integrate (2x + 1/x + 7) with respect to x.", "done": false}, {"id": "pq_132", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "35. Average income of 100 persons is 20, while average income of all 150 persons is 25. Calculate average income of 50 persons.", "done": false}, {"id": "pq_133", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "36. Find G.M. of 20, 40 and 80 without using log table.", "done": false}, {"id": "pq_134", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "37. Find the H.M. of 2, 5 and 10.", "done": false}, {"id": "pq_135", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "2M", "q": "38. If a coin is tossed twice, find the probability of getting one head.", "done": false}, {"id": "pq_136", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "39. If 40th and 80th terms of an A.P. are 119 and 239, find the A.P.", "done": false}, {"id": "pq_137", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "40. Find x and y when det([[-6, 5], [x, y]]) = -9 and det([[7, 4], [y, x]]) = 37.", "done": false}, {"id": "pq_138", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "41. If A = [[9, 10], [12, 11]] and B = [[5, 8], [4, 8]], then find (A + B)(A - B).", "done": false}, {"id": "pq_139", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "42. If U = {1,2,3,4,5,6,7,8}, A = {1,3,4,5}, B = {2,3,5,6}, find A' ∪ B'.", "done": false}, {"id": "pq_140", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "43. Compute median from table: x = [10, 15, 20, 30, 40, 60], f = [8, 12, 15, 10, 3, 2].", "done": false}, {"id": "pq_141", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "44. Calculate trend by 3 yearly moving average method for years 2000-2006: [20, 10, 30, 80, 40, 50, 60].", "done": false}, {"id": "pq_142", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "45. What is the chance of occurring 53 Sundays in a leap year?", "done": false}, {"id": "pq_143", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "3M", "q": "46. Find the value of n if 2nC3 : nC2 = 44 : 3.", "done": false}, {"id": "pq_144", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "5M", "q": "47. Find the three numbers in an A.P. such that their sum is 15 and their product is 105.", "done": false}, {"id": "pq_145", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "5M", "q": "48. A committee of 5 is to be formed out of 6 men and 4 women. In how many ways can this be done when at least two women are included?", "done": false}, {"id": "pq_146", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "5M", "q": "49. If 45% people like apple and 84% like banana, then find the percentage of people who like both apple and banana.", "done": false}, {"id": "pq_147", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "5M", "q": "50. Find arithmetic mean from cumulative table: Marks less than [10, 20, 30, 40, 50, 60], Students [5, 17, 31, 41, 49, 50].", "done": false}, {"id": "pq_148", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "5M", "q": "51. Calculate trend by least square method: Year [2000-2004], Production [45, 74, 89, 92, 106].", "done": false}, {"id": "pq_149", "subj": "Business Maths (BMT)", "year": "JAC 2025", "marks": "5M", "q": "52. Interpolate the missing value for 2003: Years [2000..2005], Production [173, 149, 145, ?, 131, 141].", "done": false}, {"id": "pq_150", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "1. 'In a partnership form of business, each partner can bind the firm and other partners by his/her acts.' Essential feature: (a) Implied authority (b) Utmost good faith (c) Mutual agency (d) Separate legal entity [Ans: c]", "done": false}, {"id": "pq_151", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "2. Sudha Dairy Farms sets price at cost + 25% margin (Rs 2000 -> Rs 2500). Drawback of cost-plus pricing: (c) It does not take into account the competitor's pricing and actions [Ans: c]", "done": false}, {"id": "pq_152", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "3. Which plans help organize work to clearly form an idea about plan layout? (a) Operational (b) Production (c) Marketing (d) Financial [Ans: Operational & Financial]", "done": false}, {"id": "pq_153", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "4. Manufacturer authorizes store owner to distribute goods produced under their brand name: (a) Product franchise business opportunity [Ans: a]", "done": false}, {"id": "pq_154", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "5. Principle stating 80% of a business's profit comes from 20% of customers: (b) Pareto's principle [Ans: b]", "done": false}, {"id": "pq_155", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "6. Routing is an element of which component of a business plan? (a) Production (b) Operational plan (c) Organizational plan (d) Financial plan [Ans: b]", "done": false}, {"id": "pq_156", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "7. Which of the following is NOT a component of a financial plan? (a) Economic & social variables (b) Follow-up (c) Break-even analysis (d) Proforma investment [Ans: b]", "done": false}, {"id": "pq_157", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "8. Alia struggles to introduce new papad flavors due to limited financial resources. Highlights: (c) Limited area of operation [Ans: c]", "done": false}, {"id": "pq_158", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "9. Calculate EOQ: Annual demand = 12,000 units, Ordering cost = Rs 500, Holding cost = Rs 300/annum: (a) 400 (b) 250 (c) 300 (d) 200 [Ans: d (200)]", "done": false}, {"id": "pq_159", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "10. Hargold Company continuously improves bread range with atta & garlic bread. Source of idea: (a) Market driven (b) Creative efforts [Ans: a & b]", "done": false}, {"id": "pq_160", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "11. Hargold Bakers produce 50 cakes daily and sold 49 cakes with gross profit Rs 1200/unit. Fixed expenses: (c) Rs 58,800 [Ans: c]", "done": false}, {"id": "pq_161", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "12. Element of financial plan describing how enterprise funds will be allocated to assets: (a) Investment decision (b) Financing decision [Ans: a]", "done": false}, {"id": "pq_162", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "13. ____ indicates the percentage of return on total capital employed in the business: (d) Return on investment (ROI) [Ans: d]", "done": false}, {"id": "pq_163", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "14. Advantage of issuing shares through a 'Rights issue': (a) Inexpensive method (d) Helps in maintaining confidentiality [Ans: a]", "done": false}, {"id": "pq_164", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "15. Correct assumptions in multi-product BEP analysis: (i) Sales mix proportion predetermined & (iii) All costs categorized as variable or fixed [Ans: a]", "done": false}, {"id": "pq_165", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "16. Which is NOT a current asset for a furniture manufacturing unit? (a) Debtors (b) Outstanding expenses (c) Stock (d) Short-term investment [Ans: b]", "done": false}, {"id": "pq_166", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "17. In ____ acquisition, the purchasing company becomes a subsidiary of the purchased company: (b) Reverse acquisition [Ans: b]", "done": false}, {"id": "pq_167", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "18. Induction cooker minimizing electricity & running on backup battery. Idea field: (b) Market driven (d) Creative efforts [Ans: d]", "done": false}, {"id": "pq_168", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "19. Tina identified market gap for affordable hair extensions. Aspect of environmental scanning: (b) Grabbing opportunities from the market [Ans: b]", "done": false}, {"id": "pq_169", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "20. Marshall Company secured investments through a TV show where entrepreneurs invest in innovative ideas: (d) Angel investors [Ans: d]", "done": false}, {"id": "pq_170", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "22. Pepsi merged with Pizza Hut (same industry, different products) by making it a subsidiary: (a) Product Extension Merger [Ans: a]", "done": false}, {"id": "pq_171", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "23. What creates perfection in the market and increases volume of sales and profit? (c) Innovation [Ans: c]", "done": false}, {"id": "pq_172", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "24. Characteristics of a company include: (1) Common seal (2) Perpetual succession (3) Limited liability -> (d) All (1), (2), and (3) [Ans: d]", "done": false}, {"id": "pq_173", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "MCQ", "q": "25. Elements of sensing opportunities: (i) Insight into change, (ii) Knowledge of competitors, (iii) Ability to perceive [Ans: c]", "done": false}, {"id": "pq_174", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "2M", "q": "26-30 (1M VSA). Importance of environmental scanning? Define 'idea fields'. Purpose of financial plan? One advantage of franchising? One method of primary market issue?", "done": false}, {"id": "pq_175", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "2M", "q": "31-34 (1M VSA). What is meant by Return on Investment (ROI)? Define 'merger'. What is branding? One key difference between public and private companies.", "done": false}, {"id": "pq_176", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "35. Explain the concept of opportunity and market assessment with an example.", "done": false}, {"id": "pq_177", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "36. What are the advantages of a sole proprietorship as a form of business?", "done": false}, {"id": "pq_178", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "37. Discuss the importance of a marketing plan for a business.", "done": false}, {"id": "pq_179", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "38. What are the advantages and disadvantages of venture capital?", "done": false}, {"id": "pq_180", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "39. How does inventory control affect the profitability of a business?", "done": false}, {"id": "pq_181", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "40. Differentiate between 'angel investors' and 'venture capitalists.'", "done": false}, {"id": "pq_182", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "41. Discuss the role of promotional strategies in enterprise marketing.", "done": false}, {"id": "pq_183", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "3M", "q": "42. Explain how mergers and acquisitions help in enterprise growth.", "done": false}, {"id": "pq_184", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "5M", "q": "43. Explain the steps involved in sensing and evaluating entrepreneurial opportunities.", "done": false}, {"id": "pq_185", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "5M", "q": "44. Describe the various components of a business plan.", "done": false}, {"id": "pq_186", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "5M", "q": "45. Elaborate on the concept of break-even analysis with a numerical example.", "done": false}, {"id": "pq_187", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "5M", "q": "46. Discuss the various marketing strategies involved in enterprise marketing.", "done": false}, {"id": "pq_188", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "5M", "q": "47. Explain the concept and types of franchising, along with advantages and limitations.", "done": false}, {"id": "pq_189", "subj": "Entrepreneurship", "year": "JAC Model '25", "marks": "5M", "q": "48. Discuss the features of Angel Investors and Venture Capital as sources of finance for a new enterprise.", "done": false}, {"id": "pq_190", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "1. Which of the following is NOT used in Note making? (A) Date (B) Abbreviations (C) Symbols (D) Title [Ans: A]", "done": false}, {"id": "pq_191", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "2. While writing a notice, where do we place the name of the institution/organisation? (A) Anywhere (B) After date (C) At the top (D) Below heading [Ans: C]", "done": false}, {"id": "pq_192", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "3. Correct way of writing date in Letter Writing: (A) 01/02/2025 (B) 01-02-2025 (C) 01.02.2025 (D) 1st February, 2025 [Ans: D]", "done": false}, {"id": "pq_193", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "4. How should an article be ended? (A) With a suitable conclusion (B) Thanking audience (C) Greeting audience (D) All of these [Ans: A]", "done": false}, {"id": "pq_194", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "5. In Report Writing, the narration of the event is always written in: (A) Present tense (B) Simple future (C) Immediate past tense (D) Present continuous [Ans: C]", "done": false}, {"id": "pq_195", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "6. Which of the following is NOT a part of summary writing? (A) Using own words (B) Exact words from text (C) Main ideas only (D) Shorter than text [Ans: B]", "done": false}, {"id": "pq_196", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "7. Which country was defeated in the Franco-Prussian War? (A) France (B) Prussia (C) Germany (D) Poland [Ans: A]", "done": false}, {"id": "pq_197", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "8. What do the boys appear like to the author in 'Lost Spring'? (A) Morning sun (B) Evening sun (C) Morning birds (D) Evening birds [Ans: C]", "done": false}, {"id": "pq_198", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "9. Gandhiji and Shukla boarded a train in Calcutta for: (A) Ahmedabad (B) Patna (C) Cawnpore (D) Champaran [Ans: B]", "done": false}, {"id": "pq_199", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "10. What made Bama shriek with laughter? (D) Looking at an old man holding the packet by its string [Ans: D]", "done": false}, {"id": "pq_200", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "11. 'Can a God given lineage ever be broken?' Who said these words? (A) Mukesh (B) Mukesh's brother (C) Mukesh's grandmother (D) Mukesh's father [Ans: C]", "done": false}, {"id": "pq_201", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "12. 'Deep Water' is an excerpt from: (A) Fear of Water (B) Fearless (C) Of Men and Mountains (D) How to Swim [Ans: C]", "done": false}, {"id": "pq_202", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "13. The magistrate asked Gandhiji to furnish bail for ____ minutes: (A) 30 (B) 60 (C) 90 (D) 120 [Ans: D (120)]", "done": false}, {"id": "pq_203", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "14. Which game did the peddler and the old man play? (A) Chess (B) Mjolis (C) Ludo (D) Carom [Ans: B]", "done": false}, {"id": "pq_204", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "15. Which brand's make-up material was used in Gemini Studios? (A) Lakme (B) Insight (C) Pancake (D) None [Ans: C]", "done": false}, {"id": "pq_205", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "16. Sophie told Geoff that Danny was unable to sign an autograph because: (B) He didn't have paper/pen (C) He said 'He'd do it later' [Ans: B]", "done": false}, {"id": "pq_206", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "17. Kamala Das was driving from the house of: (A) Her parents (B) Her in-laws (C) Her aunt (D) Her nephew [Ans: A]", "done": false}, {"id": "pq_207", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "18. What is a 'bower' in the poem 'A Thing of Beauty'? (A) A sacred place (B) An imaginary place (C) A pleasant shady place (D) A crowded place [Ans: C]", "done": false}, {"id": "pq_208", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "19. What does the poet ask us while he counts up to twelve? (A) Keep quiet (B) Keep safe (C) Keep smiling (D) Keep sleeping [Ans: A]", "done": false}, {"id": "pq_209", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "20. Why did the house owner put up a new shed? (A) Keep an eye on rich car owners (B) To earn some money (C) See polished traffic (D) Beg [Ans: B]", "done": false}, {"id": "pq_210", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "21. How are the tigers described in 'Aunt Jennifer's Tigers'? (A) Ferocious (B) Chivalric (C) Fearless (D) Both B & C [Ans: B]", "done": false}, {"id": "pq_211", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "22. Who is the Tiger King? (A) The Maharaja of Pratibandapuram (B) Maharaja of Shantipuram (C) Maharaja of Shaktipuram [Ans: A]", "done": false}, {"id": "pq_212", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "23. In which hour was the prince of 'The Tiger King' born? (A) In the hour of bull (B) Hour of tiger (C) Hour of lion (D) Hour of horse [Ans: A]", "done": false}, {"id": "pq_213", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "24. Who was Sam in 'The Third Level'? (A) A doctor (B) A psychiatrist and a friend of Charley (C) A teacher (D) None [Ans: B]", "done": false}, {"id": "pq_214", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "25. How many time zones did Tishani Doshi cross? (A) Two (B) Four (C) Eight (D) Nine [Ans: D (Nine)]", "done": false}, {"id": "pq_215", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "26. Which programme was headed by Canadian Geoff Green? (A) Students on Ice (B) Students on Sea (C) Celebrities on Ice [Ans: A]", "done": false}, {"id": "pq_216", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "27. Who was Dr. Sadao? (A) A Japanese doctor (B) An American doctor (C) A German doctor (D) An Indian doctor [Ans: A]", "done": false}, {"id": "pq_217", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "28. How old is Derry? (A) 11 years (B) 12 years (C) 13 years (D) 14 years [Ans: D (14)]", "done": false}, {"id": "pq_218", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "29. What did Mr. Lamb make of apples? (A) Pickles (B) Jam (C) Jelly (D) Roasted apples [Ans: C]", "done": false}, {"id": "pq_219", "subj": "English Core", "year": "JAC 2025", "marks": "MCQ", "q": "30. Who was Annan? (A) Bama's friend (B) Bama's father (C) Bama's uncle (D) Bama's elder brother [Ans: D]", "done": false}, {"id": "pq_220", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "39-40. Note Making & Summary Writing (80 words) on Conservation of Plants, Animals and Rainforests.", "done": false}, {"id": "pq_221", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "41. Which was the first incident when Douglas was almost drowned and developed aversion for water?", "done": false}, {"id": "pq_222", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "42. Why did Rajkumar Shukla take Gandhiji to Champaran?", "done": false}, {"id": "pq_223", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "43. What do the parting words 'see you soon Amma' of the poetess and her smile signify?", "done": false}, {"id": "pq_224", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "44. Who was Tom? How did Sadao help him to escape?", "done": false}, {"id": "pq_225", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "45. Who is Bama? How did she learn about untouchability?", "done": false}, {"id": "pq_226", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "48. Notice Writing (50 words): Head Boy/Girl of S.S. +2 High School, Lapung organising a tour to Nainital.", "done": false}, {"id": "pq_227", "subj": "English Core", "year": "JAC 2025", "marks": "3M", "q": "49. Notice Writing (50 words): Secretary of Cultural Club, St. Francis School, Khalari raising fund for homeless and poor people.", "done": false}, {"id": "pq_228", "subj": "English Core", "year": "JAC 2025", "marks": "5M", "q": "46. Describe what little Franz saw along the way when he walked to school that day. (The Last Lesson)", "done": false}, {"id": "pq_229", "subj": "English Core", "year": "JAC 2025", "marks": "5M", "q": "47. Mukesh's family was caught in the 'web of poverty' and the 'stigma of caste'. Explain in detail.", "done": false}, {"id": "pq_230", "subj": "English Core", "year": "JAC 2025", "marks": "5M", "q": "50. Letter to the Editor of 'The Express', Ranchi complaining about frequent breakdown in supply of electricity in your village.", "done": false}, {"id": "pq_231", "subj": "English Core", "year": "JAC 2025", "marks": "5M", "q": "51. Report Writing (125-150 words): Your school (Marwari +2 High School, Ranchi) observed 'Save Water Day'.", "done": false}, {"id": "pq_232", "subj": "English Core", "year": "JAC 2025", "marks": "5M", "q": "52. Article Writing: Need for Hygiene to fight diseases at present situation.", "done": false}];
+  const EMBEDDED_MOCKS = [{"id": "mq_1", "slab": "MCQ", "text": "[Accountancy] 1. In the absence of partnership deed interest on partners' capital is allowed at: (A) 5% p.a. (B) 6% p.a. (C) at market rate (D) no interest is allowed [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_2", "slab": "MCQ", "text": "[Accountancy] 2. Which of the following items will not be shown in the debit side of Profit & Loss Appropriation Account? (A) Interest on capital (B) Commission of partners (C) Interest on drawing (D) Remuneration to partners [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_3", "slab": "MCQ", "text": "[Accountancy] 3. The monetary value of reputation of business is called: (A) Goodwill (B) Superprofit (C) Surplus (D) Abnormal profit [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_4", "slab": "MCQ", "text": "[Accountancy] 4. Which of the following is not included in capital employed? (A) Tangible Asset (B) Fictitious Asset (C) Intangible Asset (D) None of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_5", "slab": "MCQ", "text": "[Accountancy] 5. Profit on revaluation is distributed among old partners in: (A) New ratio (B) Sacrificing ratio (C) Old ratio (D) None of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_6", "slab": "MCQ", "text": "[Accountancy] 6. Which one is the result of change in Partnership Deed? (A) Reconstitution of firm (B) Dissolution of firm (C) Amalgamation of firm (D) None of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_7", "slab": "MCQ", "text": "[Accountancy] 7. Revaluation Account is: (A) Personal Account (B) Real Account (C) Nominal Account (D) None of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_8", "slab": "MCQ", "text": "[Accountancy] 8. Which of the following assets is compulsorily revalued at the time of admission of a new partner? (A) Stock (B) Fixed Assets (C) Investment (D) All of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_9", "slab": "MCQ", "text": "[Accountancy] 9. Gaining ratio is computed at the time of ____ of a partner: (A) Admission (B) Retirement (C) Death (D) Both (B) and (C) [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_10", "slab": "MCQ", "text": "[Accountancy] 10. X, Y and Z are equal partners in a firm. Y retires and remaining partners decide to share profit in the ratio of 5:4. The gaining ratio will be: (A) 1:1 (B) 2:1 (C) 5:4 (D) 1:2 [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_11", "slab": "MCQ", "text": "[Accountancy] 11. On dissolution of a firm all the assets are transferred to realisation account at: (A) Book value (B) Market value (C) Book or market value whichever is less (D) None of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_12", "slab": "MCQ", "text": "[Accountancy] 12. The balance left in the Capital A/c on the dissolution of a firm is transferred to: (A) Realisation A/c (B) Bank A/c (C) Profit & Loss A/c (D) None of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_13", "slab": "MCQ", "text": "[Accountancy] 13. The nominal capital is known as: (A) Authorized capital (B) Registered capital (C) Both (A) and (B) (D) None of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_14", "slab": "MCQ", "text": "[Accountancy] 14. If equity share of Rs. 10 each is issued at Rs. 12 each, it is called: (A) issued at par (B) issued at premium (C) issued at discount (D) none of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_15", "slab": "MCQ", "text": "[Accountancy] 15. Premium on issue of shares is shown in which side of Balance Sheet? (A) Assets (B) Liabilities (C) Both (A) and (B) (D) None of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_16", "slab": "MCQ", "text": "[Accountancy] 16. Balance of Forfeited Share Account after reissue of forfeited shares is transferred to: (A) Profit & Loss A/c (B) Capital Reserve A/c (C) General Reserve A/c (D) None of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_17", "slab": "MCQ", "text": "[Accountancy] 17. When shares are forfeited, the Share Capital A/c is debited with: (A) Nominal value (B) Market value (C) Called up value (D) Paid-up value [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_18", "slab": "MCQ", "text": "[Accountancy] 18. Generally debentures are: (A) Secured (B) Partly secured (C) Unsecured (D) None of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_19", "slab": "MCQ", "text": "[Accountancy] 19. For the company, discount on issue of debentures is a: (A) Fictitious Asset (B) Liability (C) Profit (D) None of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_20", "slab": "MCQ", "text": "[Accountancy] 20. A collateral security is a: (A) first security (B) subsidiary security (C) normal security (D) none of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_21", "slab": "MCQ", "text": "[Accountancy] 21. If debentures purchased in open market are not immediately cancelled, these are: (A) Current Assets (B) Current liabilities (C) Investment (D) Fixed Assets [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_22", "slab": "MCQ", "text": "[Accountancy] 22. Under current asset on the asset side of the balance sheet of a company ____ is included: (A) Sundry Debtors (B) Cash in hand (C) Stock (D) All of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_23", "slab": "MCQ", "text": "[Accountancy] 23. Balance Sheet of companies is now prepared in: (A) Horizontal form (B) Vertical form (C) Both (A) and (B) (D) None of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_24", "slab": "MCQ", "text": "[Accountancy] 24. When Financial statements of two or more organisations are analysed, it is called: (A) Internal firm analysis (B) Inter-firm analysis (C) Vertical analysis (D) None of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_25", "slab": "MCQ", "text": "[Accountancy] 25. Which of the following is the limitation of financial analysis? (A) Window dressing (B) Basis of valuation (C) Lack of accuracy (D) All of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_26", "slab": "MCQ", "text": "[Accountancy] 26. The term 'Quick Asset' does not include: (A) Stock (B) Debtor (C) Bills Receivable (D) Cash & Bank Balance [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_27", "slab": "MCQ", "text": "[Accountancy] 27. Operating ratio is: (A) Profitability ratio (B) Activity ratio (C) Solvency ratio (D) None of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_28", "slab": "MCQ", "text": "[Accountancy] 28. The ideal current ratio is: (A) 2:1 (B) 1:2 (C) 3:2 (D) 3:4 [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_29", "slab": "MCQ", "text": "[Accountancy] 29. Cash flow statement is prepared from: (A) Balance Sheet (B) Profit & Loss A/c (C) Additional information (D) All of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_30", "slab": "MCQ", "text": "[Accountancy] 30. Increase in share premium is: (A) Source of cash (B) Application of cash (C) Decrease of fund (D) None of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_31", "slab": "2M", "text": "[Accountancy] 31. What is Partnership Deed?", "source": "JAC 2025", "done": false}, {"id": "mq_32", "slab": "2M", "text": "[Accountancy] 32. A and B are partners sharing profits and losses in the ratio of 3:1. They admit C into partnership giving him 1/6th share in profits. Calculate the new profit sharing ratio.", "source": "JAC 2025", "done": false}, {"id": "mq_33", "slab": "2M", "text": "[Accountancy] 33. What is meant by dissolution of partnership?", "source": "JAC 2025", "done": false}, {"id": "mq_34", "slab": "2M", "text": "[Accountancy] 34. What is share forfeiture?", "source": "JAC 2025", "done": false}, {"id": "mq_35", "slab": "2M", "text": "[Accountancy] 35. What do you mean by Authorised capital?", "source": "JAC 2025", "done": false}, {"id": "mq_36", "slab": "2M", "text": "[Accountancy] 36. Write two characteristics of Debenture.", "source": "JAC 2025", "done": false}, {"id": "mq_37", "slab": "2M", "text": "[Accountancy] 37. What are the two basic financial statements of a company?", "source": "JAC 2025", "done": false}, {"id": "mq_38", "slab": "2M", "text": "[Accountancy] 38. State two examples of investing activities.", "source": "JAC 2025", "done": false}, {"id": "mq_39", "slab": "3M", "text": "[Accountancy] 39. Anshu Ltd. has a current ratio of 3:1. If its inventory is Rs. 30,000 and total current liabilities are Rs. 60,000, find out its Quick ratio.", "source": "JAC 2025", "done": false}, {"id": "mq_40", "slab": "3M", "text": "[Accountancy] 40. What are the limitations of Financial Statement?", "source": "JAC 2025", "done": false}, {"id": "mq_41", "slab": "3M", "text": "[Accountancy] 41. Mohan Ltd. forfeited 100 shares of Rs. 10 each, fully called upon which Mr. X has paid only application and allotment money of Rs. 5 per share. All these shares were reissued to Mr. Z at Rs. 9 as fully paid-up. Pass Journal entries.", "source": "JAC 2025", "done": false}, {"id": "mq_42", "slab": "3M", "text": "[Accountancy] 42. Write three differences between Preference shares and Equity shares.", "source": "JAC 2025", "done": false}, {"id": "mq_43", "slab": "3M", "text": "[Accountancy] 43. Pass Journal Entries on dissolution: (a) Loan of Rs. 10,000 advanced by a partner refunded (b) Assets realised Rs. 1,25,000 (c) Creditors of Rs. 30,000 paid Rs. 28,000 in full settlement.", "source": "JAC 2025", "done": false}, {"id": "mq_44", "slab": "3M", "text": "[Accountancy] 44. X, Y and Z share profits in 5:3:2. Z retires and sacrifices 2/3 of his share in favour of X and remaining in favour of Y. Calculate new ratio and gaining ratio.", "source": "JAC 2025", "done": false}, {"id": "mq_45", "slab": "3M", "text": "[Accountancy] 45. Mention the various matters that are adjusted at the time of admission of a partner.", "source": "JAC 2025", "done": false}, {"id": "mq_46", "slab": "3M", "text": "[Accountancy] 46. On 1st April 2023 A's capital was Rs. 1,00,000. On 1st October he introduced Rs. 50,000 as further capital. Calculate interest on capital @ 6% p.a.", "source": "JAC 2025", "done": false}, {"id": "mq_47", "slab": "5M", "text": "[Accountancy] 47. A and B are equal partners (Capitals Rs. 40,000 & Rs. 50,000). Interest on capital @ 6% p.a. and salary Rs. 1,000 to B. Profit before interest after B's salary was Rs. 6,000. Prepare P&L Appropriation A/c.", "source": "JAC 2025", "done": false}, {"id": "mq_48", "slab": "5M", "text": "[Accountancy] 48. A, B and C share profits in 3:2:1. C retires. Create 5% RDD on Debtors (10,000), depreciate Stock (6,000) by 10% and Machinery (6,000) by 20%, revalue Building (14,000) at Rs. 15,100. Prepare Revaluation A/c & Partners' Capital A/c.", "source": "JAC 2025", "done": false}, {"id": "mq_49", "slab": "5M", "text": "[Accountancy] 49. A, B and C (5:3:2) dissolve firm. Debtors Rs. 200 proved bad, B/R (300) paid in full, Stock (1,750) realised Rs. 1,700, Furniture (450) taken by B at book value, realisation expenses Rs. 200. Prepare Realisation A/c.", "source": "JAC 2025", "done": false}, {"id": "mq_50", "slab": "5M", "text": "[Accountancy] 50. Aayansh Ltd. issued 20,000 shares of Rs. 100 each (App Rs. 20, Allot Rs. 30, Call Rs. 50). Applications received for 18,000 shares. All money received except 300 shares on First & Final call. Pass journal entries.", "source": "JAC 2025", "done": false}, {"id": "mq_51", "slab": "5M", "text": "[Accountancy] 51. What is Ratio Analysis? What are the objects of ratio analysis?", "source": "JAC 2025", "done": false}, {"id": "mq_52", "slab": "5M", "text": "[Accountancy] 52. Calculate Cash Flow from Investing Activities: Land & Building (2,00,000 -> 2,50,000; Dep 10,000), Plant (1,05,000 -> 1,00,000; Dep 5,000), Furniture (70,000 -> 80,000).", "source": "JAC 2025", "done": false}, {"id": "mq_53", "slab": "MCQ", "text": "[Business Studies] 1. Management is: (A) Art (B) Science (C) Both Art and Science (D) None of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_54", "slab": "MCQ", "text": "[Business Studies] 2. Co-ordination is: (A) function of management (B) the essence of management (C) an objective of management (D) none of these [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_55", "slab": "MCQ", "text": "[Business Studies] 3. Policy formulation is the function of: (A) top level managers (B) middle level managers (C) operational management (D) all of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_56", "slab": "MCQ", "text": "[Business Studies] 4. Principle(s) of management is/are: (A) Dynamic (B) Flexible (C) Universal (D) All of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_57", "slab": "MCQ", "text": "[Business Studies] 5. 'Management is a profession.' This statement is of: (A) George R. Terry (B) American Management Association (C) Henry Fayol (D) None [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_58", "slab": "MCQ", "text": "[Business Studies] 6. Mental revolution is the essence of: (A) Scientific management (B) Combination (C) Rationalisation (D) All of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_59", "slab": "MCQ", "text": "[Business Studies] 7. A good plan is: (A) expensive (B) time consuming (C) flexible (D) rigid [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_60", "slab": "MCQ", "text": "[Business Studies] 8. Management itself expands: (A) through delegation (B) through centralisation (C) through decentralisation (D) through all of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_61", "slab": "MCQ", "text": "[Business Studies] 9. Human resource management includes: (A) recruitment (B) selection (C) training (D) all of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_62", "slab": "MCQ", "text": "[Business Studies] 10. Method(s) of training is/are: (A) job rotation (B) on-the-job training (C) apprenticeship training (D) all of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_63", "slab": "MCQ", "text": "[Business Studies] 11. The leader is: (A) by birth (B) made (C) both by birth and made (D) none of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_64", "slab": "MCQ", "text": "[Business Studies] 12. For effective communication ____ is necessary: (A) Clarity (B) Courtesy (C) Continuity (D) All of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_65", "slab": "MCQ", "text": "[Business Studies] 13. Effective controlling is: (A) Static (B) Pre-determined (C) Dynamic (D) None of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_66", "slab": "MCQ", "text": "[Business Studies] 14. What means 'one plan, one boss'? (A) Unity of command (B) Unity of direction (C) Gang plank (D) Centralisation [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_67", "slab": "MCQ", "text": "[Business Studies] 15. The cheapest source of finance is: (A) Debenture (B) Equity share capital (C) Preference share (D) Retained earning [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_68", "slab": "MCQ", "text": "[Business Studies] 16. Capital market deals in: (A) short-term funds (B) medium-term funds (C) long-term funds (D) none of these [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_69", "slab": "MCQ", "text": "[Business Studies] 17. ____ deals in new issued shares: (A) Secondary market (B) Primary market (C) Both (D) None [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_70", "slab": "MCQ", "text": "[Business Studies] 18. For business, marketing is: (A) Compulsory (B) Necessary (C) Unnecessary (D) Luxury [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_71", "slab": "MCQ", "text": "[Business Studies] 19. The characteristic(s) of a good brand is/are: (A) short name (B) memorable (C) attractive (D) all of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_72", "slab": "MCQ", "text": "[Business Studies] 20. New Economic Policy was declared in: (A) July 1990 (B) July 1992 (C) July 1991 (D) July 2001 [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_73", "slab": "MCQ", "text": "[Business Studies] 21. Maximum wide scope is of: (A) brand (B) labelling (C) packaging (D) trademark [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_74", "slab": "MCQ", "text": "[Business Studies] 22. Objective(s) of sales promotion is/are: (A) introduce new product (B) attract new customer (C) counter competitor (D) all of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_75", "slab": "MCQ", "text": "[Business Studies] 23. The machinery for settlement for consumer disputes is: (A) One-tier (B) Three-tier (C) Two-tier (D) None [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_76", "slab": "MCQ", "text": "[Business Studies] 24. Centralization refers to: (A) retention of authority (B) distribution of authority (C) creating profit centre (D) opening new centre [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_77", "slab": "MCQ", "text": "[Business Studies] 25. Authority cannot be delegated of: (A) Routine work (B) Secret work (C) Ordinary work (D) Easy work [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_78", "slab": "MCQ", "text": "[Business Studies] 26. ____ creates liquidity: (A) Organised market (B) Unorganised market (C) Primary market (D) Secondary market [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_79", "slab": "MCQ", "text": "[Business Studies] 27. Consumer dispute settlement agency(ies) is/are: (A) District forum (B) State commission (C) National commission (D) All of these [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_80", "slab": "MCQ", "text": "[Business Studies] 28. Source of trade credit is: (A) Long-term finance (B) Medium-term finance (C) Short-term finance (D) None [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_81", "slab": "MCQ", "text": "[Business Studies] 29. Which order is correct? (A) Recruitment -> Selection -> Training (B) Selection -> Recruitment -> Training (C) Recruitment -> Training -> Selection [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_82", "slab": "MCQ", "text": "[Business Studies] 30. Supervisor is the link between: (A) Top & middle mgmt (B) Workers & middle mgmt (C) Workers & lower mgmt (D) Workers & directors [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_83", "slab": "2M", "text": "[Business Studies] 31. Define management.", "source": "JAC 2025", "done": false}, {"id": "mq_84", "slab": "2M", "text": "[Business Studies] 32. Give two examples of non-monetary incentives.", "source": "JAC 2025", "done": false}, {"id": "mq_85", "slab": "2M", "text": "[Business Studies] 33. Write four elements of marketing mix.", "source": "JAC 2025", "done": false}, {"id": "mq_86", "slab": "2M", "text": "[Business Studies] 34. What is called fixed capital?", "source": "JAC 2025", "done": false}, {"id": "mq_87", "slab": "2M", "text": "[Business Studies] 35. What is the last function of management?", "source": "JAC 2025", "done": false}, {"id": "mq_88", "slab": "2M", "text": "[Business Studies] 36. Which function of management ensures that actual activities conform to planned activities?", "source": "JAC 2025", "done": false}, {"id": "mq_89", "slab": "2M", "text": "[Business Studies] 37. Define planning.", "source": "JAC 2025", "done": false}, {"id": "mq_90", "slab": "2M", "text": "[Business Studies] 38. Upto what amount does the National Commission redress the grievances?", "source": "JAC 2025", "done": false}, {"id": "mq_91", "slab": "3M", "text": "[Business Studies] 39. Explain in brief any three characteristics of an ideal plan.", "source": "JAC 2025", "done": false}, {"id": "mq_92", "slab": "3M", "text": "[Business Studies] 40. 'Co-ordination is the essence of management.' Explain.", "source": "JAC 2025", "done": false}, {"id": "mq_93", "slab": "3M", "text": "[Business Studies] 41. Write three characteristics of formal communication.", "source": "JAC 2025", "done": false}, {"id": "mq_94", "slab": "3M", "text": "[Business Studies] 42. Write any three differences between marketing and selling.", "source": "JAC 2025", "done": false}, {"id": "mq_95", "slab": "3M", "text": "[Business Studies] 43. Explain the following principles of management given by Fayol: (a) Unity of command (b) Order.", "source": "JAC 2025", "done": false}, {"id": "mq_96", "slab": "3M", "text": "[Business Studies] 44. What do you understand by labelling?", "source": "JAC 2025", "done": false}, {"id": "mq_97", "slab": "3M", "text": "[Business Studies] 45. Distinguish between brand and trademark.", "source": "JAC 2025", "done": false}, {"id": "mq_98", "slab": "3M", "text": "[Business Studies] 46. Explain various barriers to effective communication.", "source": "JAC 2025", "done": false}, {"id": "mq_99", "slab": "5M", "text": "[Business Studies] 47. Define 'Management'. What are the five main functions of management?", "source": "JAC 2025", "done": false}, {"id": "mq_100", "slab": "5M", "text": "[Business Studies] 48. Explain the rights of consumers under the Consumer Protection Act.", "source": "JAC 2025", "done": false}, {"id": "mq_101", "slab": "5M", "text": "[Business Studies] 49. Describe the internal sources of recruitment.", "source": "JAC 2025", "done": false}, {"id": "mq_102", "slab": "5M", "text": "[Business Studies] 50. Discuss the importance of training.", "source": "JAC 2025", "done": false}, {"id": "mq_103", "slab": "5M", "text": "[Business Studies] 51. What is meant by globalisation? Describe the main features of globalisation.", "source": "JAC 2025", "done": false}, {"id": "mq_104", "slab": "5M", "text": "[Business Studies] 52. Define business risk. Discuss the reasons of business risk.", "source": "JAC 2025", "done": false}, {"id": "mq_105", "slab": "MCQ", "text": "[Business Maths (BMT)] 1. The 10th term of A.P. 2, 5, 8, ... is: (A) 29 (B) 32 (C) 35 (D) 26 [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_106", "slab": "MCQ", "text": "[Business Maths (BMT)] 5. If 15C(3r) = 15C(r+3) then r is: (A) 6 (B) 9 (C) 3 (D) 4 [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_107", "slab": "MCQ", "text": "[Business Maths (BMT)] 6. Number of ways to seat 6 boys around a round table is: (A) 720 (B) 120 (C) 60 (D) 30 [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_108", "slab": "MCQ", "text": "[Business Maths (BMT)] 7. The values of x when det([x, 8], [2, x]) = 0 are: (A) ±4 (B) ±2 (C) ±3 (D) ±5 [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_109", "slab": "MCQ", "text": "[Business Maths (BMT)] 8. If A = [1 2 3], B = [2 3 5] then A + B is: (A) [4 5 6] (B) [1 2 3] (C) [6 5 4] (D) [3 5 8] [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_110", "slab": "MCQ", "text": "[Business Maths (BMT)] 9. If [[x, 1], [2, 3]] = [[4, 1], [2, 3]] then x is: (A) 2 (B) 4 (C) 1 (D) 3 [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_111", "slab": "MCQ", "text": "[Business Maths (BMT)] 10. If A is the set of the word 'eat' then which one is true? (A) e ∈ A (B) A ∈ a (C) t ∉ A (D) at ∈ A [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_112", "slab": "MCQ", "text": "[Business Maths (BMT)] 11. If A = {1, 2, 4, 5} and B = {4, 5, 6, 8} then A ∩ B is: (A) {1,2,4,5} (B) {4,5,6,8} (C) {4, 5} (D) {1,2,4,5,6,8} [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_113", "slab": "MCQ", "text": "[Business Maths (BMT)] 12. Two sets are disjoint if and only if: (A) A ∩ B = φ (B) A ∩ B ≠ φ (C) A - B ≠ φ (D) A - B ≠ B [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_114", "slab": "MCQ", "text": "[Business Maths (BMT)] 15. Integral of (1/x) dx is: (A) log x + c (B) x²/2 + c (C) x³/3 + c (D) log x² [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_115", "slab": "MCQ", "text": "[Business Maths (BMT)] 16. Average of 2, 5, 6, 8 and 9 is: (A) 5 (B) 8 (C) 6 (D) 2 [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_116", "slab": "MCQ", "text": "[Business Maths (BMT)] 17. Median of observations 4, 9, 12, 15, 7, 18 is: (A) 9 (B) 12 (C) 15 (D) None [Ans: D (10.5)]", "source": "JAC 2025", "done": false}, {"id": "mq_117", "slab": "MCQ", "text": "[Business Maths (BMT)] 18. In 5, 7, 6, 7, 8, 6, 7 mode is: (A) 7 (B) 6 (C) 5 (D) 2 [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_118", "slab": "MCQ", "text": "[Business Maths (BMT)] 19. If mode is 36 and median is 32 then mean is: (A) 31 (B) 32 (C) 30 (D) 35 [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_119", "slab": "MCQ", "text": "[Business Maths (BMT)] 20. Geometric mean of 25 and 100 is: (A) 5 (B) 50 (C) 500 (D) 10 [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_120", "slab": "MCQ", "text": "[Business Maths (BMT)] 22. Harmonic mean of 10 and 15 is: (A) 10 (B) 15 (C) 5 (D) 12 [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_121", "slab": "MCQ", "text": "[Business Maths (BMT)] 23. The trend is linear when: (A) Growth is not constant (B) Growth rate is constant (C) Rate of growth is positive (D) None [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_122", "slab": "MCQ", "text": "[Business Maths (BMT)] 24. Trend refers to a long term tendency to: (A) increase only (B) decrease only (C) either increase or decrease (D) none [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_123", "slab": "MCQ", "text": "[Business Maths (BMT)] 25. If an event takes place certainly, the probability will be: (A) +1 (B) -1 (C) 0 (D) 1/2 [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_124", "slab": "MCQ", "text": "[Business Maths (BMT)] 26. Probability of getting numbers more than 3 in a throw of a die: (A) 1/3 (B) 1/5 (C) 1/2 (D) 1/7 [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_125", "slab": "MCQ", "text": "[Business Maths (BMT)] 27. Probability of getting head in tossing a coin: (A) 1/2 (B) 1/4 (C) 1/3 (D) 1/5 [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_126", "slab": "MCQ", "text": "[Business Maths (BMT)] 28. In interpolation (y - 1)^5 = 0 equals: (D) y5 - 5y4 + 10y3 - 10y2 + 5y1 - y0 = 0 [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_127", "slab": "MCQ", "text": "[Business Maths (BMT)] 30. Finding missing value y at x=35 inside table x=[25, 30, 35, 40, 45, 50] is related to: (A) Interpolation (B) Extrapolation [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_128", "slab": "2M", "text": "[Business Maths (BMT)] 31. Which term of the A.P. 3, 7, 11, ... will be 59?", "source": "JAC 2025", "done": false}, {"id": "mq_129", "slab": "2M", "text": "[Business Maths (BMT)] 32. In how many ways can the letters of the word 'DIRECTOR' be arranged?", "source": "JAC 2025", "done": false}, {"id": "mq_130", "slab": "2M", "text": "[Business Maths (BMT)] 33. Differentiate y = 5x^6 + x^2 with respect to x.", "source": "JAC 2025", "done": false}, {"id": "mq_131", "slab": "2M", "text": "[Business Maths (BMT)] 34. Integrate (2x + 1/x + 7) with respect to x.", "source": "JAC 2025", "done": false}, {"id": "mq_132", "slab": "2M", "text": "[Business Maths (BMT)] 35. Average income of 100 persons is 20, while average income of all 150 persons is 25. Calculate average income of 50 persons.", "source": "JAC 2025", "done": false}, {"id": "mq_133", "slab": "2M", "text": "[Business Maths (BMT)] 36. Find G.M. of 20, 40 and 80 without using log table.", "source": "JAC 2025", "done": false}, {"id": "mq_134", "slab": "2M", "text": "[Business Maths (BMT)] 37. Find the H.M. of 2, 5 and 10.", "source": "JAC 2025", "done": false}, {"id": "mq_135", "slab": "2M", "text": "[Business Maths (BMT)] 38. If a coin is tossed twice, find the probability of getting one head.", "source": "JAC 2025", "done": false}, {"id": "mq_136", "slab": "3M", "text": "[Business Maths (BMT)] 39. If 40th and 80th terms of an A.P. are 119 and 239, find the A.P.", "source": "JAC 2025", "done": false}, {"id": "mq_137", "slab": "3M", "text": "[Business Maths (BMT)] 40. Find x and y when det([[-6, 5], [x, y]]) = -9 and det([[7, 4], [y, x]]) = 37.", "source": "JAC 2025", "done": false}, {"id": "mq_138", "slab": "3M", "text": "[Business Maths (BMT)] 41. If A = [[9, 10], [12, 11]] and B = [[5, 8], [4, 8]], then find (A + B)(A - B).", "source": "JAC 2025", "done": false}, {"id": "mq_139", "slab": "3M", "text": "[Business Maths (BMT)] 42. If U = {1,2,3,4,5,6,7,8}, A = {1,3,4,5}, B = {2,3,5,6}, find A' ∪ B'.", "source": "JAC 2025", "done": false}, {"id": "mq_140", "slab": "3M", "text": "[Business Maths (BMT)] 43. Compute median from table: x = [10, 15, 20, 30, 40, 60], f = [8, 12, 15, 10, 3, 2].", "source": "JAC 2025", "done": false}, {"id": "mq_141", "slab": "3M", "text": "[Business Maths (BMT)] 44. Calculate trend by 3 yearly moving average method for years 2000-2006: [20, 10, 30, 80, 40, 50, 60].", "source": "JAC 2025", "done": false}, {"id": "mq_142", "slab": "3M", "text": "[Business Maths (BMT)] 45. What is the chance of occurring 53 Sundays in a leap year?", "source": "JAC 2025", "done": false}, {"id": "mq_143", "slab": "3M", "text": "[Business Maths (BMT)] 46. Find the value of n if 2nC3 : nC2 = 44 : 3.", "source": "JAC 2025", "done": false}, {"id": "mq_144", "slab": "5M", "text": "[Business Maths (BMT)] 47. Find the three numbers in an A.P. such that their sum is 15 and their product is 105.", "source": "JAC 2025", "done": false}, {"id": "mq_145", "slab": "5M", "text": "[Business Maths (BMT)] 48. A committee of 5 is to be formed out of 6 men and 4 women. In how many ways can this be done when at least two women are included?", "source": "JAC 2025", "done": false}, {"id": "mq_146", "slab": "5M", "text": "[Business Maths (BMT)] 49. If 45% people like apple and 84% like banana, then find the percentage of people who like both apple and banana.", "source": "JAC 2025", "done": false}, {"id": "mq_147", "slab": "5M", "text": "[Business Maths (BMT)] 50. Find arithmetic mean from cumulative table: Marks less than [10, 20, 30, 40, 50, 60], Students [5, 17, 31, 41, 49, 50].", "source": "JAC 2025", "done": false}, {"id": "mq_148", "slab": "5M", "text": "[Business Maths (BMT)] 51. Calculate trend by least square method: Year [2000-2004], Production [45, 74, 89, 92, 106].", "source": "JAC 2025", "done": false}, {"id": "mq_149", "slab": "5M", "text": "[Business Maths (BMT)] 52. Interpolate the missing value for 2003: Years [2000..2005], Production [173, 149, 145, ?, 131, 141].", "source": "JAC 2025", "done": false}, {"id": "mq_150", "slab": "MCQ", "text": "[Entrepreneurship] 1. 'In a partnership form of business, each partner can bind the firm and other partners by his/her acts.' Essential feature: (a) Implied authority (b) Utmost good faith (c) Mutual agency (d) Separate legal entity [Ans: c]", "source": "JAC Model '25", "done": false}, {"id": "mq_151", "slab": "MCQ", "text": "[Entrepreneurship] 2. Sudha Dairy Farms sets price at cost + 25% margin (Rs 2000 -> Rs 2500). Drawback of cost-plus pricing: (c) It does not take into account the competitor's pricing and actions [Ans: c]", "source": "JAC Model '25", "done": false}, {"id": "mq_152", "slab": "MCQ", "text": "[Entrepreneurship] 3. Which plans help organize work to clearly form an idea about plan layout? (a) Operational (b) Production (c) Marketing (d) Financial [Ans: Operational & Financial]", "source": "JAC Model '25", "done": false}, {"id": "mq_153", "slab": "MCQ", "text": "[Entrepreneurship] 4. Manufacturer authorizes store owner to distribute goods produced under their brand name: (a) Product franchise business opportunity [Ans: a]", "source": "JAC Model '25", "done": false}, {"id": "mq_154", "slab": "MCQ", "text": "[Entrepreneurship] 5. Principle stating 80% of a business's profit comes from 20% of customers: (b) Pareto's principle [Ans: b]", "source": "JAC Model '25", "done": false}, {"id": "mq_155", "slab": "MCQ", "text": "[Entrepreneurship] 6. Routing is an element of which component of a business plan? (a) Production (b) Operational plan (c) Organizational plan (d) Financial plan [Ans: b]", "source": "JAC Model '25", "done": false}, {"id": "mq_156", "slab": "MCQ", "text": "[Entrepreneurship] 7. Which of the following is NOT a component of a financial plan? (a) Economic & social variables (b) Follow-up (c) Break-even analysis (d) Proforma investment [Ans: b]", "source": "JAC Model '25", "done": false}, {"id": "mq_157", "slab": "MCQ", "text": "[Entrepreneurship] 8. Alia struggles to introduce new papad flavors due to limited financial resources. Highlights: (c) Limited area of operation [Ans: c]", "source": "JAC Model '25", "done": false}, {"id": "mq_158", "slab": "MCQ", "text": "[Entrepreneurship] 9. Calculate EOQ: Annual demand = 12,000 units, Ordering cost = Rs 500, Holding cost = Rs 300/annum: (a) 400 (b) 250 (c) 300 (d) 200 [Ans: d (200)]", "source": "JAC Model '25", "done": false}, {"id": "mq_159", "slab": "MCQ", "text": "[Entrepreneurship] 10. Hargold Company continuously improves bread range with atta & garlic bread. Source of idea: (a) Market driven (b) Creative efforts [Ans: a & b]", "source": "JAC Model '25", "done": false}, {"id": "mq_160", "slab": "MCQ", "text": "[Entrepreneurship] 11. Hargold Bakers produce 50 cakes daily and sold 49 cakes with gross profit Rs 1200/unit. Fixed expenses: (c) Rs 58,800 [Ans: c]", "source": "JAC Model '25", "done": false}, {"id": "mq_161", "slab": "MCQ", "text": "[Entrepreneurship] 12. Element of financial plan describing how enterprise funds will be allocated to assets: (a) Investment decision (b) Financing decision [Ans: a]", "source": "JAC Model '25", "done": false}, {"id": "mq_162", "slab": "MCQ", "text": "[Entrepreneurship] 13. ____ indicates the percentage of return on total capital employed in the business: (d) Return on investment (ROI) [Ans: d]", "source": "JAC Model '25", "done": false}, {"id": "mq_163", "slab": "MCQ", "text": "[Entrepreneurship] 14. Advantage of issuing shares through a 'Rights issue': (a) Inexpensive method (d) Helps in maintaining confidentiality [Ans: a]", "source": "JAC Model '25", "done": false}, {"id": "mq_164", "slab": "MCQ", "text": "[Entrepreneurship] 15. Correct assumptions in multi-product BEP analysis: (i) Sales mix proportion predetermined & (iii) All costs categorized as variable or fixed [Ans: a]", "source": "JAC Model '25", "done": false}, {"id": "mq_165", "slab": "MCQ", "text": "[Entrepreneurship] 16. Which is NOT a current asset for a furniture manufacturing unit? (a) Debtors (b) Outstanding expenses (c) Stock (d) Short-term investment [Ans: b]", "source": "JAC Model '25", "done": false}, {"id": "mq_166", "slab": "MCQ", "text": "[Entrepreneurship] 17. In ____ acquisition, the purchasing company becomes a subsidiary of the purchased company: (b) Reverse acquisition [Ans: b]", "source": "JAC Model '25", "done": false}, {"id": "mq_167", "slab": "MCQ", "text": "[Entrepreneurship] 18. Induction cooker minimizing electricity & running on backup battery. Idea field: (b) Market driven (d) Creative efforts [Ans: d]", "source": "JAC Model '25", "done": false}, {"id": "mq_168", "slab": "MCQ", "text": "[Entrepreneurship] 19. Tina identified market gap for affordable hair extensions. Aspect of environmental scanning: (b) Grabbing opportunities from the market [Ans: b]", "source": "JAC Model '25", "done": false}, {"id": "mq_169", "slab": "MCQ", "text": "[Entrepreneurship] 20. Marshall Company secured investments through a TV show where entrepreneurs invest in innovative ideas: (d) Angel investors [Ans: d]", "source": "JAC Model '25", "done": false}, {"id": "mq_170", "slab": "MCQ", "text": "[Entrepreneurship] 22. Pepsi merged with Pizza Hut (same industry, different products) by making it a subsidiary: (a) Product Extension Merger [Ans: a]", "source": "JAC Model '25", "done": false}, {"id": "mq_171", "slab": "MCQ", "text": "[Entrepreneurship] 23. What creates perfection in the market and increases volume of sales and profit? (c) Innovation [Ans: c]", "source": "JAC Model '25", "done": false}, {"id": "mq_172", "slab": "MCQ", "text": "[Entrepreneurship] 24. Characteristics of a company include: (1) Common seal (2) Perpetual succession (3) Limited liability -> (d) All (1), (2), and (3) [Ans: d]", "source": "JAC Model '25", "done": false}, {"id": "mq_173", "slab": "MCQ", "text": "[Entrepreneurship] 25. Elements of sensing opportunities: (i) Insight into change, (ii) Knowledge of competitors, (iii) Ability to perceive [Ans: c]", "source": "JAC Model '25", "done": false}, {"id": "mq_174", "slab": "2M", "text": "[Entrepreneurship] 26-30 (1M VSA). Importance of environmental scanning? Define 'idea fields'. Purpose of financial plan? One advantage of franchising? One method of primary market issue?", "source": "JAC Model '25", "done": false}, {"id": "mq_175", "slab": "2M", "text": "[Entrepreneurship] 31-34 (1M VSA). What is meant by Return on Investment (ROI)? Define 'merger'. What is branding? One key difference between public and private companies.", "source": "JAC Model '25", "done": false}, {"id": "mq_176", "slab": "3M", "text": "[Entrepreneurship] 35. Explain the concept of opportunity and market assessment with an example.", "source": "JAC Model '25", "done": false}, {"id": "mq_177", "slab": "3M", "text": "[Entrepreneurship] 36. What are the advantages of a sole proprietorship as a form of business?", "source": "JAC Model '25", "done": false}, {"id": "mq_178", "slab": "3M", "text": "[Entrepreneurship] 37. Discuss the importance of a marketing plan for a business.", "source": "JAC Model '25", "done": false}, {"id": "mq_179", "slab": "3M", "text": "[Entrepreneurship] 38. What are the advantages and disadvantages of venture capital?", "source": "JAC Model '25", "done": false}, {"id": "mq_180", "slab": "3M", "text": "[Entrepreneurship] 39. How does inventory control affect the profitability of a business?", "source": "JAC Model '25", "done": false}, {"id": "mq_181", "slab": "3M", "text": "[Entrepreneurship] 40. Differentiate between 'angel investors' and 'venture capitalists.'", "source": "JAC Model '25", "done": false}, {"id": "mq_182", "slab": "3M", "text": "[Entrepreneurship] 41. Discuss the role of promotional strategies in enterprise marketing.", "source": "JAC Model '25", "done": false}, {"id": "mq_183", "slab": "3M", "text": "[Entrepreneurship] 42. Explain how mergers and acquisitions help in enterprise growth.", "source": "JAC Model '25", "done": false}, {"id": "mq_184", "slab": "5M", "text": "[Entrepreneurship] 43. Explain the steps involved in sensing and evaluating entrepreneurial opportunities.", "source": "JAC Model '25", "done": false}, {"id": "mq_185", "slab": "5M", "text": "[Entrepreneurship] 44. Describe the various components of a business plan.", "source": "JAC Model '25", "done": false}, {"id": "mq_186", "slab": "5M", "text": "[Entrepreneurship] 45. Elaborate on the concept of break-even analysis with a numerical example.", "source": "JAC Model '25", "done": false}, {"id": "mq_187", "slab": "5M", "text": "[Entrepreneurship] 46. Discuss the various marketing strategies involved in enterprise marketing.", "source": "JAC Model '25", "done": false}, {"id": "mq_188", "slab": "5M", "text": "[Entrepreneurship] 47. Explain the concept and types of franchising, along with advantages and limitations.", "source": "JAC Model '25", "done": false}, {"id": "mq_189", "slab": "5M", "text": "[Entrepreneurship] 48. Discuss the features of Angel Investors and Venture Capital as sources of finance for a new enterprise.", "source": "JAC Model '25", "done": false}, {"id": "mq_190", "slab": "MCQ", "text": "[English Core] 1. Which of the following is NOT used in Note making? (A) Date (B) Abbreviations (C) Symbols (D) Title [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_191", "slab": "MCQ", "text": "[English Core] 2. While writing a notice, where do we place the name of the institution/organisation? (A) Anywhere (B) After date (C) At the top (D) Below heading [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_192", "slab": "MCQ", "text": "[English Core] 3. Correct way of writing date in Letter Writing: (A) 01/02/2025 (B) 01-02-2025 (C) 01.02.2025 (D) 1st February, 2025 [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_193", "slab": "MCQ", "text": "[English Core] 4. How should an article be ended? (A) With a suitable conclusion (B) Thanking audience (C) Greeting audience (D) All of these [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_194", "slab": "MCQ", "text": "[English Core] 5. In Report Writing, the narration of the event is always written in: (A) Present tense (B) Simple future (C) Immediate past tense (D) Present continuous [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_195", "slab": "MCQ", "text": "[English Core] 6. Which of the following is NOT a part of summary writing? (A) Using own words (B) Exact words from text (C) Main ideas only (D) Shorter than text [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_196", "slab": "MCQ", "text": "[English Core] 7. Which country was defeated in the Franco-Prussian War? (A) France (B) Prussia (C) Germany (D) Poland [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_197", "slab": "MCQ", "text": "[English Core] 8. What do the boys appear like to the author in 'Lost Spring'? (A) Morning sun (B) Evening sun (C) Morning birds (D) Evening birds [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_198", "slab": "MCQ", "text": "[English Core] 9. Gandhiji and Shukla boarded a train in Calcutta for: (A) Ahmedabad (B) Patna (C) Cawnpore (D) Champaran [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_199", "slab": "MCQ", "text": "[English Core] 10. What made Bama shriek with laughter? (D) Looking at an old man holding the packet by its string [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_200", "slab": "MCQ", "text": "[English Core] 11. 'Can a God given lineage ever be broken?' Who said these words? (A) Mukesh (B) Mukesh's brother (C) Mukesh's grandmother (D) Mukesh's father [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_201", "slab": "MCQ", "text": "[English Core] 12. 'Deep Water' is an excerpt from: (A) Fear of Water (B) Fearless (C) Of Men and Mountains (D) How to Swim [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_202", "slab": "MCQ", "text": "[English Core] 13. The magistrate asked Gandhiji to furnish bail for ____ minutes: (A) 30 (B) 60 (C) 90 (D) 120 [Ans: D (120)]", "source": "JAC 2025", "done": false}, {"id": "mq_203", "slab": "MCQ", "text": "[English Core] 14. Which game did the peddler and the old man play? (A) Chess (B) Mjolis (C) Ludo (D) Carom [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_204", "slab": "MCQ", "text": "[English Core] 15. Which brand's make-up material was used in Gemini Studios? (A) Lakme (B) Insight (C) Pancake (D) None [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_205", "slab": "MCQ", "text": "[English Core] 16. Sophie told Geoff that Danny was unable to sign an autograph because: (B) He didn't have paper/pen (C) He said 'He'd do it later' [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_206", "slab": "MCQ", "text": "[English Core] 17. Kamala Das was driving from the house of: (A) Her parents (B) Her in-laws (C) Her aunt (D) Her nephew [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_207", "slab": "MCQ", "text": "[English Core] 18. What is a 'bower' in the poem 'A Thing of Beauty'? (A) A sacred place (B) An imaginary place (C) A pleasant shady place (D) A crowded place [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_208", "slab": "MCQ", "text": "[English Core] 19. What does the poet ask us while he counts up to twelve? (A) Keep quiet (B) Keep safe (C) Keep smiling (D) Keep sleeping [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_209", "slab": "MCQ", "text": "[English Core] 20. Why did the house owner put up a new shed? (A) Keep an eye on rich car owners (B) To earn some money (C) See polished traffic (D) Beg [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_210", "slab": "MCQ", "text": "[English Core] 21. How are the tigers described in 'Aunt Jennifer's Tigers'? (A) Ferocious (B) Chivalric (C) Fearless (D) Both B & C [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_211", "slab": "MCQ", "text": "[English Core] 22. Who is the Tiger King? (A) The Maharaja of Pratibandapuram (B) Maharaja of Shantipuram (C) Maharaja of Shaktipuram [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_212", "slab": "MCQ", "text": "[English Core] 23. In which hour was the prince of 'The Tiger King' born? (A) In the hour of bull (B) Hour of tiger (C) Hour of lion (D) Hour of horse [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_213", "slab": "MCQ", "text": "[English Core] 24. Who was Sam in 'The Third Level'? (A) A doctor (B) A psychiatrist and a friend of Charley (C) A teacher (D) None [Ans: B]", "source": "JAC 2025", "done": false}, {"id": "mq_214", "slab": "MCQ", "text": "[English Core] 25. How many time zones did Tishani Doshi cross? (A) Two (B) Four (C) Eight (D) Nine [Ans: D (Nine)]", "source": "JAC 2025", "done": false}, {"id": "mq_215", "slab": "MCQ", "text": "[English Core] 26. Which programme was headed by Canadian Geoff Green? (A) Students on Ice (B) Students on Sea (C) Celebrities on Ice [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_216", "slab": "MCQ", "text": "[English Core] 27. Who was Dr. Sadao? (A) A Japanese doctor (B) An American doctor (C) A German doctor (D) An Indian doctor [Ans: A]", "source": "JAC 2025", "done": false}, {"id": "mq_217", "slab": "MCQ", "text": "[English Core] 28. How old is Derry? (A) 11 years (B) 12 years (C) 13 years (D) 14 years [Ans: D (14)]", "source": "JAC 2025", "done": false}, {"id": "mq_218", "slab": "MCQ", "text": "[English Core] 29. What did Mr. Lamb make of apples? (A) Pickles (B) Jam (C) Jelly (D) Roasted apples [Ans: C]", "source": "JAC 2025", "done": false}, {"id": "mq_219", "slab": "MCQ", "text": "[English Core] 30. Who was Annan? (A) Bama's friend (B) Bama's father (C) Bama's uncle (D) Bama's elder brother [Ans: D]", "source": "JAC 2025", "done": false}, {"id": "mq_220", "slab": "3M", "text": "[English Core] 39-40. Note Making & Summary Writing (80 words) on Conservation of Plants, Animals and Rainforests.", "source": "JAC 2025", "done": false}, {"id": "mq_221", "slab": "3M", "text": "[English Core] 41. Which was the first incident when Douglas was almost drowned and developed aversion for water?", "source": "JAC 2025", "done": false}, {"id": "mq_222", "slab": "3M", "text": "[English Core] 42. Why did Rajkumar Shukla take Gandhiji to Champaran?", "source": "JAC 2025", "done": false}, {"id": "mq_223", "slab": "3M", "text": "[English Core] 43. What do the parting words 'see you soon Amma' of the poetess and her smile signify?", "source": "JAC 2025", "done": false}, {"id": "mq_224", "slab": "3M", "text": "[English Core] 44. Who was Tom? How did Sadao help him to escape?", "source": "JAC 2025", "done": false}, {"id": "mq_225", "slab": "3M", "text": "[English Core] 45. Who is Bama? How did she learn about untouchability?", "source": "JAC 2025", "done": false}, {"id": "mq_226", "slab": "3M", "text": "[English Core] 48. Notice Writing (50 words): Head Boy/Girl of S.S. +2 High School, Lapung organising a tour to Nainital.", "source": "JAC 2025", "done": false}, {"id": "mq_227", "slab": "3M", "text": "[English Core] 49. Notice Writing (50 words): Secretary of Cultural Club, St. Francis School, Khalari raising fund for homeless and poor people.", "source": "JAC 2025", "done": false}, {"id": "mq_228", "slab": "5M", "text": "[English Core] 46. Describe what little Franz saw along the way when he walked to school that day. (The Last Lesson)", "source": "JAC 2025", "done": false}, {"id": "mq_229", "slab": "5M", "text": "[English Core] 47. Mukesh's family was caught in the 'web of poverty' and the 'stigma of caste'. Explain in detail.", "source": "JAC 2025", "done": false}, {"id": "mq_230", "slab": "5M", "text": "[English Core] 50. Letter to the Editor of 'The Express', Ranchi complaining about frequent breakdown in supply of electricity in your village.", "source": "JAC 2025", "done": false}, {"id": "mq_231", "slab": "5M", "text": "[English Core] 51. Report Writing (125-150 words): Your school (Marwari +2 High School, Ranchi) observed 'Save Water Day'.", "source": "JAC 2025", "done": false}, {"id": "mq_232", "slab": "5M", "text": "[English Core] 52. Article Writing: Need for Hygiene to fight diseases at present situation.", "source": "JAC 2025", "done": false}];
+
   const defaultState = {
-    examDates: { jac: '2027-02-15', cuet: '2027-05-15' },
+    examDates: { pre: '2026-12-07', jac: '2027-02-15', cuet: '2027-05-15' },
+    cloudId: '',
     subjects: [
       {
         id: 'acc', name: 'Accountancy',
         units: [
           {
-            id: 'acc_u1', title: 'Part A: Accounting for Partnership Firms',
+            id: 'acc_u1', title: 'Part A • Unit 1: Accounting for Partnership Firms', marks: '36 Marks',
             chapters: [
-              mkNode('1. Accounting for Not-for-Profit Organisations (Out of Syllabus)', false, true, [
-                mkTopic('1.1–1.4 Receipts & Payments, Fund-based Accounting'),
-                mkTopic('1.5–1.8 Income & Expenditure A/c and Balance Sheet')
-              ]),
-              mkNode('2. Accounting for Partnership Firms — Fundamentals', true, false, [
-                mkTopic('2.1–2.6 Meaning, Characteristics, LLP, Rights & Duties'),
-                mkTopic('2.7 Partnership Deed / Agreement & Absence Rules', true),
-                mkTopic('2.8 Partnership Accounts & P&L Appropriation A/c', true, [
-                  mkSub('Interest on Capital & Drawings Calculation', true),
+              mkNode('1. Accounting for Partnership Firms — Fundamentals', true, [
+                mkTopic('2.1–2.6 Nature of Partnership, LLP, Rights & Duties'),
+                mkTopic('2.7 Partnership Deed & Rules in Absence of Deed', true),
+                mkTopic('2.8 Maintenance of Capital Accounts & P&L Appropriation A/c', true, [
+                  mkSub('Interest on Capital, Drawings & Partner’s Loan', true),
                   mkSub('Fixed vs Fluctuating Capital Accounts')
                 ]),
-                mkTopic('2.9–2.11 Guarantee of Profit, Past Adjustments & Final Accounts', true)
+                mkTopic('2.9–2.11 Guarantee of Profit to a Partner & Past Adjustments', true)
               ]),
-              mkNode('3. Goodwill: Meaning, Nature & Methods of Valuation', true, false, [
-                mkTopic('3.1–3.6 Meaning, Classification, Factors & Need for Valuation'),
+              mkNode('2. Goodwill: Meaning, Nature & Methods of Valuation', true, [
+                mkTopic('3.1–3.6 Meaning, Factors Affecting & Need for Valuation'),
                 mkTopic('3.7 Methods of Valuation of Goodwill', true, [
                   mkSub('Average Profit & Weighted Average Profit Method', true),
                   mkSub('Super Profit & Capitalisation Method', true)
                 ])
               ]),
-              mkNode('4. Reconstitution: Change in Profit-Sharing Ratio', false, false, [
+              mkNode('3. Reconstitution: Change in Profit-Sharing Ratio', false, [
                 mkTopic('4.1–4.3 Sacrificing/Gaining Ratio, Goodwill & Revaluation A/c')
               ]),
-              mkNode('5. Admission of a Partner', true, false, [
-                mkTopic('5.1–5.2 Position & Need for Admission of New Partner'),
+              mkNode('4. Admission of a Partner', true, [
+                mkTopic('5.1–5.2 Modes of Reconstitution & Need for Admission'),
                 mkTopic('5.3 Main Adjustments on Admission', true, [
                   mkSub('New Profit Sharing & Sacrificing Ratio', true),
                   mkSub('Treatment of Goodwill & Revaluation of Assets/Liabilities', true),
-                  mkSub('Adjustment of Capitals & Reserves')
+                  mkSub('Adjustment for Accumulated Profits/Losses & Capitals', true)
                 ])
               ]),
-              mkNode('6. Retirement of a Partner', true, false, [
-                mkTopic('6.1–6.2 Gaining Ratio, Goodwill, Revaluation & Retiring Partner Loan A/c', true)
+              mkNode('5. Retirement and Death of a Partner', true, [
+                mkTopic('6.1–6.2 Gaining Ratio, Goodwill, Revaluation & Amount Due to Retiring Partner', true),
+                mkTopic('7.1–7.3 Death of a Partner: Share of Profit & Executor Account')
               ]),
-              mkNode('7. Death of a Partner', false, false, [
-                mkTopic('7.1–7.3 Deceased Partner Share of Profit & Executor Account')
-              ]),
-              mkNode('8. Dissolution of Partnership Firm', true, false, [
+              mkNode('6. Dissolution of Partnership Firm', true, [
                 mkTopic('8.1–8.5 Dissolution of Partnership vs Firm & Modes'),
-                mkTopic('8.6–8.8 Settlement of Accounts & Realisation Account', true)
+                mkTopic('8.6–8.8 Settlement of Accounts, Realisation A/c & Partners’ Capital/Cash A/c', true)
               ])
             ]
           },
           {
-            id: 'acc_u2', title: 'Company Accounts',
+            id: 'acc_u2', title: 'Part A • Unit 2: Accounting for Companies', marks: '24 Marks',
             chapters: [
-              mkNode('1. Company: General Introduction', false, false, [
-                mkTopic('1.1–1.5 Features, Kinds of Companies & Important Documents')
+              mkNode('1. Accounting for Share Capital (Issue, Forfeiture & Re-issue)', true, [
+                mkTopic('1.1–2.2 Features, Kinds of Companies & Share Capital Categories'),
+                mkTopic('3.1–3.4 Issue of Shares for Cash & Consideration Other than Cash', true),
+                mkTopic('4.1–4.7 Forfeiture and Re-Issue of Shares (Pro-rata) & Surrender', true),
+                mkTopic('5.1 Disclosure of Share Capital in Balance Sheet (Schedule III)')
               ]),
-              mkNode('2. Share and Share Capital', false, false, [
-                mkTopic('2.1–2.2 Authorised, Issued, Subscribed Capital & Types of Shares')
-              ]),
-              mkNode('3. Accounting for Share Capital: Issue of Shares', true, false, [
-                mkTopic('3.1 Issue of Shares for Cash (Par, Premium, Calls-in-Arrears/Advance)', true),
-                mkTopic('3.2–3.4 Issue for Consideration other than Cash, Preferential & Right Shares', true)
-              ]),
-              mkNode('4. Forfeiture and Re-Issue of Shares', true, false, [
-                mkTopic('4.1–4.5 Forfeiture & Re-issue Journal Entries (Pro-rata)', true),
-                mkTopic('4.6–4.7 Surrender of Shares & Difference')
-              ]),
-              mkNode('5. Disclosure of Share Capital in Balance Sheet', false, false, [
-                mkTopic('5.1 Schedule III Presentation & Notes to Accounts')
-              ]),
-              mkNode('6. Issue of Debentures', true, false, [
-                mkTopic('6.1–6.3 Meaning, Share vs Debenture, Types of Debentures'),
-                mkTopic('6.4–6.6 Issue Terms, Collateral Security & Redemption Conditions', true),
-                mkTopic('6.7–6.9 Interest on Debentures, Writing-off Loss, Zero Coupon Bonds')
-              ]),
-              mkNode('7. Redemption of Debentures', false, false, [
-                mkTopic('7.1–7.3 Sources of Finance & Methods of Redemption')
+              mkNode('2. Issue and Redemption of Debentures', true, [
+                mkTopic('6.1–6.5 Meaning, Types, Issue Terms, Over-subscription & Collateral Security', true),
+                mkTopic('6.6–6.9 Redemption Conditions, Interest on Debentures & Writing-off Discount/Loss', true),
+                mkTopic('7.1–7.3 Sources & Methods of Redemption of Debentures')
               ])
             ]
           },
           {
-            id: 'acc_u3', title: 'Part B: Financial Statement Analysis',
+            id: 'acc_u3', title: 'Part B • Unit 3: Analysis of Financial Statements', marks: '12 Marks',
             chapters: [
-              mkNode('8. Financial Statements of a Company', false, false, [
-                mkTopic('8.1–8.10 Balance Sheet & Statement of Profit & Loss (Schedule III)')
+              mkNode('3. Financial Statements of a Company', false, [
+                mkTopic('8.1–8.10 Balance Sheet & Statement of Profit & Loss (Meaning, Uses, Limitations)')
               ]),
-              mkNode('9. Analysis of Financial Statements', false, false, [
-                mkTopic('9.1–9.8 Meaning, Objectives, Tools, User Groups & Limitations')
+              mkNode('4. Analysis of Financial Statements (Comparative & Common-Size)', false, [
+                mkTopic('9.1–9.8 Meaning, Significance, Objectives & Limitations of Financial Analysis'),
+                mkTopic('10.1–11.8 Comparative Statements & Common-Size Statements')
               ]),
-              mkNode('10. Tools: Comparative Statements', false, false, [
-                mkTopic('10.1–10.3 Comparative Balance Sheet & Comparative Income Statement')
-              ]),
-              mkNode('11. Common-Size Statements', false, false, [
-                mkTopic('11.1–11.8 Common-Size Income Statement, Balance Sheet & Trend Analysis')
-              ]),
-              mkNode('12. Accounting Ratios', true, false, [
-                mkTopic('12.1–12.4 Meaning, Objectives, Importance & Limitations'),
-                mkTopic('12.6 Classification of Ratios', true, [
+              mkNode('5. Accounting Ratios', true, [
+                mkTopic('12.1–12.4 Meaning, Objectives, Advantages & Limitations'),
+                mkTopic('12.6 Categories of Ratios (Computation + Interpretation)', true, [
                   mkSub('Liquidity Ratios (Current & Quick Ratio)', true),
-                  mkSub('Solvency & Turnover/Activity Ratios', true),
-                  mkSub('Profitability Ratios (GP, NP, ROI)', true)
-                ])
-              ]),
-              mkNode('13. Cash Flow Statement (AS-3 Revised)', true, false, [
-                mkTopic('13.1–13.5 Meaning, Objectives, Utility & Limitations'),
-                mkTopic('13.6–13.7 Preparation of Cash Flow Statement', true, [
-                  mkSub('Cash Flow from Operating Activities (Indirect Method)', true),
-                  mkSub('Cash Flow from Investing & Financing Activities', true)
+                  mkSub('Solvency & Activity/Turnover Ratios', true),
+                  mkSub('Profitability Ratios (GP, NP, Operating, ROI)', true)
                 ])
               ])
             ]
           },
           {
-            id: 'acc_u4', title: 'Computerised Accounting & Project Work',
+            id: 'acc_u4', title: 'Part B • Unit 4: Cash Flow Statement (AS-3)', marks: '8 Marks',
             chapters: [
-              mkNode('1–3. AIS, CAS & Electronic Spreadsheet', false, true, [
-                mkTopic('Computerised Accounting System & Spreadsheet Basics')
+              mkNode('6. Cash Flow Statement (Indirect Method)', true, [
+                mkTopic('13.1–13.5 Meaning, Objectives, Classification of Activities & Limitations'),
+                mkTopic('13.6–13.7 Cash Flow from Operating, Investing & Financing Activities', true)
               ])
             ]
           }
@@ -563,107 +597,72 @@
         id: 'bmt', name: 'Business Maths (BMT)',
         units: [
           {
-            id: 'bmt_a1', title: 'Part A • Unit 1: Progressions (10 Marks)',
+            id: 'bmt_a1', title: 'Part A • Unit 1: Progressions', marks: '10 Marks',
             chapters: [
-              mkNode('1. Arithmetic Progression (A.P.)', true, false, [
-                mkTopic('(a) Elementary Idea, nth Term & Sum of n Terms of A.P.', true)
-              ]),
-              mkNode('2. Geometric Progression (G.P.)', true, false, [
-                mkTopic('(a) Elementary Idea, nth Term & Sum of G.P.', true)
-              ]),
-              mkNode('3. Harmonic Progression (H.P.)', false, false, [
-                mkTopic('(a) Elementary Idea of H.P.')
-              ]),
-              mkNode('4. Properties of A.P., G.P. and H.P.', true, false, [
-                mkTopic('(b) AM, GM, HM & Relationship Properties', true)
-              ])
+              mkNode('1. Arithmetic Progression (A.P.)', true, [mkTopic('Elementary Idea, nth Term & Sum of n Terms of A.P.', true)]),
+              mkNode('2. Geometric Progression (G.P.)', true, [mkTopic('Elementary Idea, nth Term & Sum of G.P.', true)]),
+              mkNode('3. Harmonic Progression (H.P.) & Properties', true, [mkTopic('H.P. Basics & Properties of A.P., G.P. and H.P.', true)])
             ]
           },
           {
-            id: 'bmt_a2', title: 'Part A • Unit 2: Permutation & Combination (10 Marks)',
+            id: 'bmt_a2', title: 'Part A • Unit 2: Permutation & Combination', marks: '10 Marks',
             chapters: [
-              mkNode('5. Permutation and Combination', true, false, [
+              mkNode('4. Permutation and Combination', true, [
                 mkTopic('(a)-(b) Permutation of n Different Things taken r at a time (nPr)', true),
                 mkTopic('(c)-(d) Combination of n Different Things taken r at a time (nCr)', true)
               ])
             ]
           },
           {
-            id: 'bmt_a3', title: 'Part A • Units 3 & 4: Determinants (5M) & Matrices (5M)',
+            id: 'bmt_a3', title: 'Part A • Units 3 & 4: Determinants & Matrices', marks: '10 Marks (5+5)',
             chapters: [
-              mkNode('6. Determinants', true, false, [
-                mkTopic('(a)-(b) Expansion, Properties & Uses (Cramer’s Rule)', true)
-              ]),
-              mkNode('7. Matrices', true, false, [
-                mkTopic('(a)-(c) Kinds of Matrices, Matrix Algebra, Multiplication & Inverse', true)
+              mkNode('5. Determinants', true, [mkTopic('Expansion, Properties & Uses of Determinants', true)]),
+              mkNode('6. Matrices', true, [mkTopic('Kinds of Matrices, Matrix Algebra, Multiplication & Division', true)])
+            ]
+          },
+          {
+            id: 'bmt_a4', title: 'Part A • Unit 5: Sets', marks: '10 Marks',
+            chapters: [
+              mkNode('7. Set Theory', true, [mkTopic('Definition, Notation, Kinds, Subsets, Venn Diagrams & Power Set', true)])
+            ]
+          },
+          {
+            id: 'bmt_a5', title: 'Part A • Units 6 & 7: Differentiation & Integration', marks: '10 Marks (5+5)',
+            chapters: [
+              mkNode('8. Differentiation', false, [mkTopic('Increment, Differential Co-efficients & General Rules')]),
+              mkNode('9. Integration', false, [mkTopic('Constant of Integration, Indefinite Integrals & Basic Rules')])
+            ]
+          },
+          {
+            id: 'bmt_b1', title: 'Part B • Unit 1: Measures of Central Tendency', marks: '14 Marks',
+            chapters: [
+              mkNode('1. Arithmetic Mean, Median & Mode', true, [
+                mkTopic('Arithmetic Mean (Direct, Short-cut & Step-Deviation)', true),
+                mkTopic('Median & Partition Values', true),
+                mkTopic('Mode (Grouping Method & Empirical Formula)', true)
               ])
             ]
           },
           {
-            id: 'bmt_a4', title: 'Part A • Unit 5: Sets (10 Marks)',
+            id: 'bmt_b2', title: 'Part B • Unit 2: Geometric & Harmonic Mean', marks: '10 Marks',
             chapters: [
-              mkNode('8. Set Theory', true, false, [
-                mkTopic('(a)-(c) Notation, Kinds, Subsets, Venn Diagrams & Power Set', true)
+              mkNode('2. Geometric Mean & Harmonic Mean', true, [mkTopic('Computation of G.M. (Log/Antilog) & H.M.', true)])
+            ]
+          },
+          {
+            id: 'bmt_b3', title: 'Part B • Unit 3: Time Series', marks: '7 Marks',
+            chapters: [
+              mkNode('3. Analysis of Time Series', false, [
+                mkTopic('Secular Trend, Seasonal, Cyclical & Irregular Variations'),
+                mkTopic('Moving Average & Method of Least Squares (Straight Line)', true)
               ])
             ]
           },
           {
-            id: 'bmt_a5', title: 'Part A • Units 6 & 7: Differentiation (5M) & Integration (5M)',
+            id: 'bmt_b4', title: 'Part B • Units 4 & 5: Probability & Interpolation', marks: '19 Marks (10+9)',
             chapters: [
-              mkNode('9. Differentiation', false, false, [
-                mkTopic('(a)-(b) Differential Co-efficients & General Rules of Differentiation')
-              ]),
-              mkNode('10. Integration', false, false, [
-                mkTopic('(a)-(b) Indefinite Integrals & Basic Rules of Integration')
-              ])
-            ]
-          },
-          {
-            id: 'bmt_b1', title: 'Part B • Unit 1: Measures of Central Tendency (14 Marks)',
-            chapters: [
-              mkNode('1. Arithmetic Mean', true, false, [
-                mkTopic('Direct, Short-cut & Step-Deviation Methods (Individual/Discrete/Continuous)', true)
-              ]),
-              mkNode('2. Median', true, false, [
-                mkTopic('Median & Partition Values (Quartiles, Deciles, Percentiles)', true)
-              ]),
-              mkNode('3. Mode', true, false, [
-                mkTopic('Inspection, Grouping Table & Empirical Formula (Z = 3M - 2X̄)', true)
-              ])
-            ]
-          },
-          {
-            id: 'bmt_b2', title: 'Part B • Unit 2: Geometric & Harmonic Mean (10 Marks)',
-            chapters: [
-              mkNode('4. Geometric Mean', true, false, [
-                mkTopic('Computation using Log & Antilog Tables', true)
-              ]),
-              mkNode('5. Harmonic Mean', true, false, [
-                mkTopic('Computation of Harmonic Mean & Speed/Rate Problems', true)
-              ])
-            ]
-          },
-          {
-            id: 'bmt_b3', title: 'Part B • Unit 3: Time Series (7 Marks)',
-            chapters: [
-              mkNode('6. Analysis of Time Series', false, false, [
-                mkTopic('(i)-(vi) Trend, Seasonal, Cyclical, Irregular & Mathematical Models'),
-                mkTopic('(vii)-(viii) Measurement of Secular Trend', false, [
-                  mkSub('Freehand Curve & Moving Average Method'),
-                  mkSub('Method of Least Squares (Straight Line)', true)
-                ])
-              ])
-            ]
-          },
-          {
-            id: 'bmt_b4', title: 'Part B • Units 4 & 5: Probability (10M) & Interpolation (9M)',
-            chapters: [
-              mkNode('7. Theory of Probability', true, false, [
-                mkTopic('Sample Space, Events, Addition/Multiplication Theorems, Bayes’ Theorem & Bernoulli Trials', true)
-              ]),
-              mkNode('8. Interpolation and Extrapolation', true, false, [
-                mkTopic('Binomial Expansion, Newton’s Forward/Backward & Lagrange’s Methods', true)
-              ])
+              mkNode('4. Theory of Probability', true, [mkTopic('Sample Space, Events, Probability Theorems, Bayes’ Theorem & Bernoulli Trials', true)]),
+              mkNode('5. Interpolation and Extrapolation', true, [mkTopic('Binomial Expansion, Newton’s Forward/Backward & Lagrange’s Methods', true)])
             ]
           }
         ]
@@ -672,69 +671,68 @@
         id: 'bst', name: 'Business Studies',
         units: [
           {
-            id: 'bst_pa', title: 'Part A: Principles & Functions of Management',
+            id: 'bst_b1', title: 'Part A • Block 1: Nature, Principles & Business Environment', marks: '16 Marks',
             chapters: [
-              mkNode('1. Nature and Significance of Management', false, false, [
-                mkTopic('I–VI Meaning, Characteristics, Nature (Art/Science/Profession), Objectives & Levels'),
-                mkTopic('VII–X Functions of Management, Co-ordination (Essence) & Administration vs Management')
+              mkNode('1. Nature and Significance of Management', false, [
+                mkTopic('I–VI Concept, Characteristics, Objectives, Importance & Nature (Art/Science/Profession)'),
+                mkTopic('VII–X Levels of Management, Functions & Co-ordination (Essence of Management)')
               ]),
-              mkNode('2. Principles of Management', true, false, [
-                mkTopic('I–IV Meaning, Nature & Significance of Management Principles'),
-                mkTopic('V. Henry Fayol’s 14 Principles of Management', true),
-                mkTopic('VI–XII F.W. Taylor’s Scientific Management: Principles, Techniques & Fayol vs Taylor', true)
+              mkNode('2. Principles of Management', true, [
+                mkTopic('I–V Meaning, Nature, Significance & Henri Fayol’s 14 Principles', true),
+                mkTopic('VI–XII F.W. Taylor’s Scientific Management: Principles, Techniques & Comparison', true)
               ]),
-              mkNode('3. Management and Business Environment', false, false, [
-                mkTopic('I–IV Meaning, Features, Importance & Dimensions (PESTL)'),
-                mkTopic('V–VII Economic Environment in India, NEP 1991 (LPG) & Demonetisation')
-              ]),
-              mkNode('4. Planning', true, false, [
-                mkTopic('I–V Meaning, Features, Importance, Limitations & Planning Process', true),
-                mkTopic('VI–VII Types of Plans (Standing vs Single Use: Objectives, Strategy, Policy, Procedure, Method, Rule, Budget, Programme)')
-              ]),
-              mkNode('5. Organising', true, false, [
-                mkTopic('I–VII Meaning, Organising Process, Formal vs Informal, Functional vs Divisional Structure', true),
-                mkTopic('VIII–XVI Delegation of Authority (Elements & Process) & Decentralisation', true)
-              ]),
-              mkNode('6. Staffing', true, false, [
-                mkTopic('I–VII Staffing Meaning, Importance, HRM & Staffing Process'),
-                mkTopic('VIII–XIV Recruitment (Internal vs External Sources) & Selection Process', true),
-                mkTopic('XV–XXI Training & Development (On-the-Job vs Off-the-Job Methods)')
-              ]),
-              mkNode('7. Directing', true, false, [
-                mkTopic('I–X Meaning, Principles, Elements & Supervision'),
-                mkTopic('XI–XVII Motivation, Maslow’s Need Hierarchy Theory & Financial/Non-Financial Incentives', true),
-                mkTopic('XVIII–XXIII Leadership & Leadership Styles (Autocratic, Democratic, Free-Rein)', true),
-                mkTopic('XXIV–XXX Communication Process, Formal/Informal Channels & Barriers to Communication', true)
-              ]),
-              mkNode('8. Controlling', false, false, [
-                mkTopic('I–VIII Meaning, Importance, Relationship with Planning, Controlling Process & Techniques')
+              mkNode('3. Business Environment', false, [
+                mkTopic('I–VII Meaning, Features, Importance, Dimensions (PESTEL) & Govt Policy Impact')
               ])
             ]
           },
           {
-            id: 'bst_pb', title: 'Part B: Business Finance and Marketing',
+            id: 'bst_b2', title: 'Part A • Block 2: Planning & Organising', marks: '14 Marks',
             chapters: [
-              mkNode('9. Financial Management', true, false, [
-                mkTopic('I–VI Meaning, Role, Objectives & Financial Decisions (Investment, Financing, Dividend)', true),
-                mkTopic('VII–XII Financial Planning & Capital Structure (Factors Determining)', true),
-                mkTopic('XIII–XX Fixed Capital & Working Capital Requirements (Factors & Difference)', true)
+              mkNode('4. Planning', true, [
+                mkTopic('I–VII Meaning, Features, Importance, Limitations, Planning Process & Types of Plans', true)
               ]),
-              mkNode('10. Financial Market', true, false, [
-                mkTopic('I–VI Financial Market Functions, Money Market & Money Market Instruments'),
-                mkTopic('VII–X Capital Market: Primary vs Secondary Market', true),
-                mkTopic('XI–XVI Stock Exchange Functions, NSEI, OTCEI, SEBI & Dematerialisation', true)
+              mkNode('5. Organising', true, [
+                mkTopic('I–VII Meaning, Importance, Organising Process, Functional vs Divisional, Formal vs Informal', true),
+                mkTopic('VIII–XVI Delegation of Authority & Decentralisation', true)
+              ])
+            ]
+          },
+          {
+            id: 'bst_b3', title: 'Part A • Block 3: Staffing, Directing & Controlling', marks: '20 Marks',
+            chapters: [
+              mkNode('6. Staffing', true, [
+                mkTopic('I–VII Meaning, Importance, Staffing Process & HRM'),
+                mkTopic('VIII–XXI Recruitment, Selection, Training & Development, Performance Appraisal', true)
               ]),
-              mkNode('11. Marketing', true, false, [
-                mkTopic('I–VII Market, Marketing vs Selling, Functions & Marketing Philosophies'),
-                mkTopic('VIII–X Marketing Mix: Product (Branding, Packaging, Labelling) & Price Mix', true),
-                mkTopic('XI–XV Place/Channels of Distribution & Promotion Mix (Advertising, Personal Selling, Sales Promotion, PR)', true)
+              mkNode('7. Directing', true, [
+                mkTopic('I–XVII Meaning, Principles, Supervision, Motivation & Maslow’s Hierarchy', true),
+                mkTopic('XVIII–XXX Leadership Styles & Communication (Barriers & Improvement)', true)
               ]),
-              mkNode('12. Consumer Protection', true, false, [
-                mkTopic('I–VI Importance, Consumer Protection Act 2019, Consumer Rights & Responsibilities', true),
-                mkTopic('VII–X Ways/Means, Three-Tier Redressal Agencies & Role of NGOs', true)
+              mkNode('8. Controlling', false, [
+                mkTopic('I–VIII Meaning, Importance, Controlling Process, Planning-Controlling Link & Techniques')
+              ])
+            ]
+          },
+          {
+            id: 'bst_b4', title: 'Part B • Block 4: Financial Management & Financial Markets', marks: '15 Marks',
+            chapters: [
+              mkNode('9. Financial Management', true, [
+                mkTopic('I–XX Objectives, Financial Decisions, Financial Planning, Capital Structure, Fixed & Working Capital', true)
               ]),
-              mkNode('13. Entrepreneurship Development', false, false, [
-                mkTopic('I–XV Concept, Functions, Process, Competencies, Values & Motivation')
+              mkNode('10. Financial Markets', true, [
+                mkTopic('I–XVI Money Market vs Capital Market, Stock Exchange, SEBI & Depository Services', true)
+              ])
+            ]
+          },
+          {
+            id: 'bst_b5', title: 'Part B • Block 5: Marketing & Consumer Protection', marks: '15 Marks',
+            chapters: [
+              mkNode('11. Marketing Management', true, [
+                mkTopic('I–XV Marketing vs Selling, Functions & 4Ps (Product, Price, Place, Promotion Mix)', true)
+              ]),
+              mkNode('12. Consumer Protection', true, [
+                mkTopic('I–X Consumer Rights, Responsibilities, Consumer Protection Act 2019 & Redressal Agencies', true)
               ])
             ]
           }
@@ -744,98 +742,39 @@
         id: 'etp', name: 'Entrepreneurship',
         units: [
           {
-            id: 'etp_u1', title: 'Unit I: Entrepreneurial Opportunities & Enterprise Creation',
+            id: 'etp_b1', title: 'Block 1 • Units 1 & 2: Entrepreneurial Opportunity & Planning', marks: '30 Marks',
             chapters: [
-              mkNode('1. Sensing & Identification of Entrepreneurial Opportunities', true, false, [
-                mkTopic('I–VII Meaning, Kinds, Factors of Sensing, Promotion & Imagination of Venture'),
-                mkTopic('VIII–XIII Business Opportunity, Converting into Reality, Objectives & Major Categories', true)
+              mkNode('Unit 1: Entrepreneurial Opportunity', true, [
+                mkTopic('Ch 1–3 Sensing Opportunities, Environment Scanning (PESTEL), Problem ID & Idea Fields', true),
+                mkTopic('Ch 4–5 Spotting Trends, Creativity & Innovation, Selecting Right Opportunity & Market Assessment', true)
               ]),
-              mkNode('2. Environment Scanning', true, false, [
-                mkTopic('I–VIII Importance, Types, Scanning Factors, Appraisal/Analysis & Limitations', true)
-              ]),
-              mkNode('3. Market Assessment', true, false, [
-                mkTopic('I–V Market Environment, Market Assessment & Demand Forecasting', true),
-                mkTopic('VI–IX New Products Demand, Recent Trends & Marketing Concept/Scope')
-              ]),
-              mkNode('4. Identification of Opportunities & Feasibility Study', false, false, [
-                mkTopic('I–III Factors Selecting Product/Service (7 Factors), Feasibility Study & Project Formulation')
-              ]),
-              mkNode('5. Selection of an Enterprise', false, false, [
-                mkTopic('I–II Basic Activities & 10 Factors Considered in Selection of Enterprise')
-              ]),
-              mkNode('6. Setting up of an Enterprise', false, false, [
-                mkTopic('I–IX Pre-establishment Factors, Start-up Problems, General Plan, Org Structure & Financing')
+              mkNode('Unit 2: Entrepreneurial Planning', true, [
+                mkTopic('Ch 5–6 Forms of Business Organization (Sole, Partnership, Public vs Private Company)'),
+                mkTopic('Ch 7–9 Business Plan Format & Components (Org, Operational, Production, Financial, Marketing, HR)', true)
               ])
             ]
           },
           {
-            id: 'etp_u2', title: 'Unit II: Enterprise Planning and Resourcing',
+            id: 'etp_b2', title: 'Block 2 • Units 3 & 4: Enterprise Marketing & Growth Strategies', marks: '20 Marks',
             chapters: [
-              mkNode('7. Business Planning', true, false, [
-                mkTopic('I–XI Planning Meaning, Objectives, Process, Business Plan & Operational Plan', true)
+              mkNode('Unit 3: Enterprise Marketing', true, [
+                mkTopic('Ch 19 Marketing & Sales Strategy, Branding, Logo, Tagline & Marketing Mix (4Ps)', true),
+                mkTopic('Pricing Methods, Channels of Distribution, Advertising, Personal Selling, Sales Promotion & PR', true)
               ]),
-              mkNode('8. Concept of Project and Planning', false, false, [
-                mkTopic('I–X Project Classification, Stages of Preparation, Implementation & Project Report Need')
-              ]),
-              mkNode('9. Formulation of Project Report & Project Appraisal', true, false, [
-                mkTopic('I–IX Operating Cycle, Project Report Specimen, Formulation & Project Appraisal Criteria', true)
-              ]),
-              mkNode('10. Resource Assessment: Financial & Non-financial', false, false, [
-                mkTopic('I–III Mobilising Physical, Technical, Human & Financial Resources')
-              ]),
-              mkNode('11. Fixed and Working Capital Requirements', true, false, [
-                mkTopic('I–XII Fixed Capital vs Working Capital: Meaning, Sources & Determining Factors', true)
-              ]),
-              mkNode('12. Fund Flow Statement', true, false, [
-                mkTopic('I–X Meaning, FFS vs Balance Sheet, Working Capital Schedule & Funds from Operations', true)
-              ]),
-              mkNode('13. Accounting Ratios', true, false, [
-                mkTopic('I–IV Meaning, Advantages, Limitations & Practical Classification of Ratios', true)
-              ]),
-              mkNode('14. Break-Even Analysis', true, false, [
-                mkTopic('I–VII Meaning, Assumptions, Utility, Limitations & Computation (Mathematical/Graphical)', true)
-              ]),
-              mkNode('15. Venture Capital: Sources & Means of Funds', false, false, [
-                mkTopic('I–VI Meaning, Features, Eligibility, Stages & Sources of Venture Capital')
-              ]),
-              mkNode('16. Selection of Technology', false, false, [
-                mkTopic('I–VIII Labour-intensive vs Capital-intensive Techniques & Factors Determining Choice')
+              mkNode('Unit 4: Enterprise Growth Strategies', false, [
+                mkTopic('Ch 22 Franchising (Concept, Types, Advantages/Limitations) & Mergers and Acquisitions', true)
               ])
             ]
           },
           {
-            id: 'etp_u3', title: 'Unit III: Enterprise Management',
+            id: 'etp_b3', title: 'Block 3 • Units 5 & 6: Business Arithmetic & Resource Mobilization', marks: '20 Marks',
             chapters: [
-              mkNode('17. Fundamentals of Management', false, false, [
-                mkTopic('I–VIII Meaning, Characteristics, Nature, Objectives, Management vs Administration & Functions')
+              mkNode('Unit 5: Business Arithmetic', true, [
+                mkTopic('Ch 14 & 21 Unit of Sale, Unit Cost/Price & Break-Even Analysis (Multiple Products)', true),
+                mkTopic('Ch 11 & 13 Working Capital Computation, Inventory Control (EOQ), ROI & ROE', true)
               ]),
-              mkNode('18. Production Management and Quality Control', false, false, [
-                mkTopic('I–IV Product Process, Design, Scheduling, Inspection & Quality Control Steps')
-              ]),
-              mkNode('19. Marketing Management', true, false, [
-                mkTopic('I–IX Marketing vs Selling, Functions & Marketing Mix Elements'),
-                mkTopic('X–XIX Branding, Labelling, Trademark, Packaging, Pricing, Channels, Advertising & Personal Selling', true)
-              ]),
-              mkNode('20. Financial Management & Sources of Finance', true, false, [
-                mkTopic('I–IV Objectives, Significance & Short/Medium/Long-term Sources of Business Finance', true)
-              ]),
-              mkNode('21. Determination of Cost and Profit', true, false, [
-                mkTopic('I–IV Cost Elements (Prime, Works, Production, COGS), Profit Determination & Operating/Net Profit', true)
-              ]),
-              mkNode('22. Strategies for Growth & Development in Business', false, false, [
-                mkTopic('I–VIII Stages of Growth, Growth Strategies & Stability Strategy')
-              ]),
-              mkNode('23. Entrepreneurial Discipline & Social Responsibility', false, false, [
-                mkTopic('I–X Social Responsibilities, Ecology, Credit Creditability, Statutory Obligations & Business Laws')
-              ])
-            ]
-          },
-          {
-            id: 'etp_u4', title: 'Practical Section (Chapters 24–29)',
-            chapters: [
-              mkNode('24–29. Project Work, Case Study, Project Analysis & Viva', true, false, [
-                mkTopic('Ch 24–26 Project Work, Examples & Project Planning'),
-                mkTopic('Ch 27–29 Case Study, Project Analysis, Project Report & Viva-Voce', true)
+              mkNode('Unit 6: Resource Mobilization', true, [
+                mkTopic('Ch 10, 15 & 20 Capital Market, Primary Market Methods, Angel Investors & Venture Capital', true)
               ])
             ]
           }
@@ -845,89 +784,58 @@
         id: 'eng', name: 'English Core',
         units: [
           {
-            id: 'eng_u1', title: 'Section A & B: Reading & Creative Writing Skills',
+            id: 'eng_s1', title: 'Section A: Reading Skills (Unseen Passages)', marks: '22 Marks',
             chapters: [
-              mkNode('1. Reading Comprehension (Unseen Passages)', true, false, [
-                mkTopic('Discursive Passage & Case-Based Factual Passage', true)
-              ]),
-              mkNode('2. Short & Long Writing Skills', true, false, [
-                mkTopic('Notice Writing & Formal/Informal Invitations & Replies', true),
-                mkTopic('Letter to Editor & Application for a Job (with Bio-data)', true),
+              mkNode('1. Unseen Comprehension Passages', true, [
+                mkTopic('Factual / Case-Based Passage & Discursive / Literary Passage', true)
+              ])
+            ]
+          },
+          {
+            id: 'eng_s2', title: 'Section B: Creative Writing Skills', marks: '18 Marks',
+            chapters: [
+              mkNode('2. Short & Long Writing Tasks', true, [
+                mkTopic('Notice Writing & Formal/Informal Invitation and Reply', true),
+                mkTopic('Formal Letter / Letter to Editor / Job Application', true),
                 mkTopic('Article Writing & Report Writing', true)
               ])
             ]
           },
           {
-            id: 'eng_u2', title: 'Section C: Flamingo (Prose)',
+            id: 'eng_s3', title: 'Section C: Literature — Flamingo & Vistas', marks: '40 Marks',
             chapters: [
-              mkNode('1. The Last Lesson (Alphonse Daudet)', true, false, [mkTopic('Summary, Theme & Character Sketches (Franz, M. Hamel)', true)]),
-              mkNode('2. Lost Spring (Anees Jung)', true, false, [mkTopic('Saheb-e-Alam & Mukesh Stories', true)]),
-              mkNode('3. Deep Water (William Douglas)', true, false, [mkTopic('Overcoming Fear of Water (YMCA Pool)', true)]),
-              mkNode('4. The Rattrap (Selma Lagerlöf)', false, false, [mkTopic('Peddler, Ironmaster & Edla Willmansson')]),
-              mkNode('5. Indigo (Louis Fischer)', true, false, [mkTopic('Champaran Episode & Gandhi’s Leadership', true)]),
-              mkNode('6. Poets and Pancakes (Asokamitran)', false, false, [mkTopic('Gemini Studios & Subbu')]),
-              mkNode('7. The Interview (Christopher Silvester)', false, false, [mkTopic('Part I & Part II (Umberto Eco)')]),
-              mkNode('8. Going Places (A.R. Barton)', false, false, [mkTopic('Sophie’s Fantasies & Reality')])
-            ]
-          },
-          {
-            id: 'eng_u3', title: 'Section C: Flamingo (Poetry)',
-            chapters: [
-              mkNode('1. My Mother at Sixty-six (Kamala Das)', true, false, [mkTopic('Stanza Explanation & Poetic Devices', true)]),
-              mkNode('2. Keeping Quiet (Pablo Neruda)', true, false, [mkTopic('Introspection & Universal Brotherhood', true)]),
-              mkNode('3. A Thing of Beauty (John Keats)', true, false, [mkTopic('Central Idea & Imagery', true)]),
-              mkNode('4. A Roadside Stand (Robert Frost)', false, false, [mkTopic('Rural vs Urban Divide')]),
-              mkNode('5. Aunt Jennifer’s Tigers (Adrienne Rich)', false, false, [mkTopic('Patriarchy & Symbolism')])
-            ]
-          },
-          {
-            id: 'eng_u4', title: 'Section C: Vistas (Supplementary Reader)',
-            chapters: [
-              mkNode('1. The Third Level (Jack Finney)', true, false, [mkTopic('Charley, Galesburg & Escapism', true)]),
-              mkNode('2. The Tiger King (Kalki)', true, false, [mkTopic('Maharaja of Pratibandapuram & Hundredth Tiger', true)]),
-              mkNode('3. Journey to the End of the Earth (Tishani Doshi)', false, false, [mkTopic('Antarctica & Students on Ice')]),
-              mkNode('4. The Enemy (Pearl S. Buck)', true, false, [mkTopic('Dr. Sadao, Hana & American POW', true)]),
-              mkNode('5. On the Face of It (Susan Hill)', false, false, [mkTopic('Derry & Mr. Lamb')]),
-              mkNode('6. Memories of Childhood', false, false, [mkTopic('Zitkala-Sa & Bama (Social Discrimination)')])
+              mkNode('Flamingo Prose (Ch 1–8)', true, [
+                mkTopic('1. The Last Lesson | 2. Lost Spring | 3. Deep Water | 4. The Rattrap', true),
+                mkTopic('5. Indigo | 6. Poets and Pancakes | 7. The Interview | 8. Going Places', true)
+              ]),
+              mkNode('Flamingo Poetry (Poems 1–5)', true, [
+                mkTopic('1. My Mother at Sixty-six | 2. Keeping Quiet | 3. A Thing of Beauty', true),
+                mkTopic('4. A Roadside Stand | 5. Aunt Jennifer’s Tigers')
+              ]),
+              mkNode('Vistas Supplementary (Ch 1–6)', true, [
+                mkTopic('1. The Third Level | 2. The Tiger King | 3. Journey to the End of the Earth', true),
+                mkTopic('4. The Enemy | 5. On the Face of It | 6. Memories of Childhood', true)
+              ])
             ]
           }
         ]
       }
     ],
     dailyLogs: [],
-    preloadedPyqs: [
-      { id: 'pq1', subj: 'Accountancy', year: 'JAC 2025, 2023', marks: '5M', q: 'Distinguish between Sacrificing Ratio and Gaining Ratio. Explain the accounting treatment of Goodwill on admission of a new partner.', done: false },
-      { id: 'pq2', subj: 'Accountancy', year: 'JAC 2024, 2022', marks: '5M', q: 'What is Cash Flow Statement? Explain Operating, Investing and Financing activities with two examples each.', done: false },
-      { id: 'pq3', subj: 'Accountancy', year: 'JAC 2025, 2021', marks: '3M', q: 'State any four provisions of Indian Partnership Act, 1932 applicable in the absence of a Partnership Deed.', done: false },
-      { id: 'pq4', subj: 'Business Maths (BMT)', year: 'JAC 2024, 2022', marks: '5M', q: 'Find the 15th term and sum of first 15 terms of the A.P.: 3, 8, 13, 18...', done: false },
-      { id: 'pq5', subj: 'Business Maths (BMT)', year: 'JAC 2025, 2023', marks: '5M', q: 'Calculate Mean, Median and Mode from a grouped frequency distribution table (14 Marks Unit).', done: false },
-      { id: 'pq6', subj: 'Business Maths (BMT)', year: 'JAC 2024', marks: '3M', q: 'State and prove Bayes’ Theorem in Theory of Probability.', done: false },
-      { id: 'pq7', subj: 'Business Studies', year: 'JAC 2025, 2023', marks: '5M', q: 'Explain any five principles of management given by Henry Fayol.', done: false },
-      { id: 'pq8', subj: 'Business Studies', year: 'JAC 2024, 2022', marks: '5M', q: 'What is Marketing Mix? Explain the four elements (4Ps) of Marketing Mix.', done: false },
-      { id: 'pq9', subj: 'Business Studies', year: 'JAC 2025', marks: '3M', q: 'Explain any four rights of a consumer under the Consumer Protection Act, 2019.', done: false },
-      { id: 'pq10', subj: 'Entrepreneurship', year: 'JAC 2024, 2022', marks: '5M', q: 'What is Environment Scanning? Explain the factors affecting Environmental Scanning.', done: false },
-      { id: 'pq11', subj: 'Entrepreneurship', year: 'JAC 2025, 2023', marks: '5M', q: 'What is Break-Even Analysis? Explain its utility and limitations.', done: false },
-      { id: 'pq12', subj: 'Entrepreneurship', year: 'JAC 2024', marks: '3M', q: 'Distinguish between Fixed Capital and Working Capital.', done: false },
-      { id: 'pq13', subj: 'English Core', year: 'JAC 2025, 2023', marks: '5M', q: 'Write a letter to the Editor of a local daily highlighting poor road and electricity conditions in your locality.', done: false },
-      { id: 'pq14', subj: 'English Core', year: 'JAC 2024', marks: '3M', q: 'What changes did the order from Berlin cause in school that day? (The Last Lesson)', done: false }
-    ],
+    preloadedPyqs: EMBEDDED_PYQS,
     modelChecks: {},
     analyzerResult: null,
-    mockQuestions: [
-      { id: 'mq1', slab: 'MCQ', text: 'In the absence of Partnership Deed, interest on partner’s loan is allowed at: (A) 6% p.a. (B) 12% p.a. (C) 9% p.a. (D) No interest', source: 'JAC Sample', done: false },
-      { id: 'mq2', slab: '2M', text: 'Define Super Profit in valuation of Goodwill.', source: 'JAC Sample', done: false },
-      { id: 'mq3', slab: '3M', text: 'State three limitations of Financial Statement Analysis.', source: 'JAC Sample', done: false },
-      { id: 'mq4', slab: '5M', text: 'Explain the steps involved in the process of Organising in Business Studies.', source: 'JAC Sample', done: false }
-    ],
+    mockQuestions: EMBEDDED_MOCKS,
     practicals: {
-      'Accountancy': [false, false, false, false],
-      'Business Studies': [false, false, false, false],
-      'Entrepreneurship': [false, false, false, false]
+      'Accountancy (20M: 12M File + 8M Viva)': [false, false, false, false],
+      'Business Studies (20M: 1 Project Work)': [false, false, false, false],
+      'Entrepreneurship (30M: Business Plan + Survey)': [false, false, false, false],
+      'English Core (20M: 5M List. + 5M Speak. + 10M Proj.)': [false, false, false, false]
     },
     vault: [
       { id: 'v1', subj: 'Accountancy', type: 'Formula', text: 'New Ratio = Old Ratio - Sacrificing Ratio | Interest on Drawings (Monthly Beg) = Total × Rate × 6.5/12' },
       { id: 'v2', subj: 'Business Maths (BMT)', type: 'Formula', text: 'AP nth term: Tn = a + (n-1)d | Sum Sn = n/2 [2a + (n-1)d] | Empirical Mode: Z = 3M - 2X̄' },
-      { id: 'v3', subj: 'Entrepreneurship', type: 'Formula', text: 'Break-Even Point (Units) = Fixed Cost / (Selling Price per unit - Variable Cost per unit)' }
+      { id: 'v3', subj: 'Entrepreneurship', type: 'Formula', text: 'EOQ = √(2PD / C) | ROI = (Net Profit / Total Investment) × 100 | BEP = Fixed Cost / Contribution per unit' }
     ]
   };
 
@@ -935,6 +843,10 @@
   try {
     const raw = safeGet(STORAGE_KEY);
     state = raw ? JSON.parse(raw) : defaultState;
+    if (!state.preloadedPyqs || state.preloadedPyqs.length < 50) {
+      state.preloadedPyqs = EMBEDDED_PYQS;
+      state.mockQuestions = EMBEDDED_MOCKS;
+    }
   } catch (e) {
     state = defaultState;
   }
@@ -964,19 +876,22 @@
 
   function updateCountdowns() {
     const now = new Date();
+    const pre = new Date(state.examDates.pre || '2026-12-07');
     const jac = new Date(state.examDates.jac);
     const cuet = new Date(state.examDates.cuet);
-    const dJac = Math.max(0, Math.ceil((jac - now) / 86400000));
-    const dCuet = Math.max(0, Math.ceil((cuet - now) / 86400000));
-    document.getElementById('jacDaysLeft').textContent = dJac + 'd';
-    document.getElementById('cuetDaysLeft').textContent = dCuet + 'd';
+    document.getElementById('preDaysLeft').textContent = Math.max(0, Math.ceil((pre - now) / 86400000)) + 'd';
+    document.getElementById('jacDaysLeft').textContent = Math.max(0, Math.ceil((jac - now) / 86400000)) + 'd';
+    document.getElementById('cuetDaysLeft').textContent = Math.max(0, Math.ceil((cuet - now) / 86400000)) + 'd';
+    document.getElementById('preDateLabel').textContent = pre.toDateString().slice(4);
     document.getElementById('jacDateLabel').textContent = jac.toDateString().slice(4);
     document.getElementById('cuetDateLabel').textContent = cuet.toDateString().slice(4);
   }
 
   function editExamDates() {
+    const p = prompt('Pre-Board Exam Date (YYYY-MM-DD):', state.examDates.pre || '2026-12-07');
     const j = prompt('JAC Board Exam Date (YYYY-MM-DD):', state.examDates.jac);
     const c = prompt('CUET UG Exam Date (YYYY-MM-DD):', state.examDates.cuet);
+    if (p) state.examDates.pre = p;
     if (j) state.examDates.jac = j;
     if (c) state.examDates.cuet = c;
     saveState(); updateCountdowns();
@@ -1038,7 +953,6 @@
     const progHtml = state.subjects.map(s => {
       let sp = 0, sm = 0;
       s.units.forEach(u => u.chapters.forEach(c => {
-        if (c.opt) return;
         sm += 4; sp += c.stage;
         c.topics.forEach(t => {
           sm += 4; sp += t.stage;
@@ -1085,7 +999,7 @@
       if ((dayTotals[d] || 0) > 0) streak++;
       else if (i > 0) break;
     }
-    document.getElementById('streakBadge').textContent = `🔥 ${streak} Day Streak`;
+    document.getElementById('streakBadge').textContent = `🔥 ${streak}d`;
   }
 
   function setSyllabusFilter(f) {
@@ -1105,7 +1019,6 @@
         <span class="badge ${node.board ? 'tag-on' : ''}" onclick="toggleProp('${path}','board')">JAC ${node.board ? '✓' : ''}</span>
         <span class="badge ${node.cuet ? 'tag-on' : ''}" onclick="toggleProp('${path}','cuet')">CUET ${node.cuet ? '✓' : ''}</span>
         <span class="badge ${node.high ? 'tag-hi' : ''}" onclick="toggleProp('${path}','high')">🔥 High</span>
-        ${node.opt ? `<span class="badge tag-opt">Optional / Out of JAC</span>` : ''}
         ${revNeeded ? `<span class="badge tag-rev" onclick="markRevised('${path}')">⏰ Needs Revision</span>` : ''}
       </div>`;
   }
@@ -1134,7 +1047,10 @@
       return `
       <div class="tree-unit">
         <div class="tree-header" onclick="toggleUnitCollapse('${u.id}')">
-          <strong style="font-size:0.86rem;">${isCol ? '▶' : '▼'} 📂 ${u.title}</strong>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="font-size:0.85rem;">${isCol ? '▶' : '▼'} 📂 ${u.title}</strong>
+            ${u.marks ? `<span class="marks-pill">${u.marks}</span>` : ''}
+          </div>
           <div style="display:flex; gap:4px;" onclick="event.stopPropagation()">
             <button class="btn-sm btn-ghost" onclick="promptAddNode('chapter', ${ui})">+ Ch</button>
             <button class="btn-sm btn-danger" onclick="deleteNode('${ui}')">✕</button>
@@ -1224,7 +1140,7 @@
     if (!title) return;
     const subj = state.subjects.find(s => s.id === activeSubjId);
     const base = { id: 'n_' + Date.now(), title, stage: 0, board: false, cuet: false, high: false, updatedAt: Date.now() };
-    if (level === 'unit') subj.units.push({ id: 'u_' + Date.now(), title, chapters: [] });
+    if (level === 'unit') subj.units.push({ id: 'u_' + Date.now(), title, marks: '', chapters: [] });
     if (level === 'chapter') subj.units[ui].chapters.push({ ...base, topics: [] });
     if (level === 'topic') subj.units[ui].chapters[ci].topics.push({ ...base, subtopics: [] });
     if (level === 'subtopic') subj.units[ui].chapters[ci].topics[ti].subtopics.push(base);
@@ -1253,7 +1169,7 @@
 
   function renderModelChecklist() {
     const subj = document.getElementById('paperCheckSubj').value;
-    const items = ['JAC Model Set 1', 'JAC Model Set 2', 'JAC Model Set 3', 'PYQ 2026', 'PYQ 2025', 'PYQ 2024', 'PYQ 2023', 'PYQ 2022'];
+    const items = ['JAC Model Set 1', 'JAC Model Set 2', 'JAC Model Set 3', 'PYQ 2026', 'PYQ 2025 (Loaded ✓)', 'PYQ 2024', 'PYQ 2023', 'PYQ 2022'];
     document.getElementById('modelChecklistGrid').innerHTML = items.map(it => {
       const key = `${subj}_${it}`;
       const checked = !!state.modelChecks[key];
@@ -1266,8 +1182,18 @@
   }
 
   function renderPreloadedPyqs() {
-    const filter = document.getElementById('prePyqSubjFilter').value;
-    const list = state.preloadedPyqs.filter(q => filter === 'ALL' || q.subj === filter);
+    const subjF = document.getElementById('prePyqSubjFilter').value;
+    const typeF = document.getElementById('prePyqTypeFilter').value;
+    const searchF = (document.getElementById('prePyqSearch').value || '').toLowerCase().trim();
+
+    const list = state.preloadedPyqs.filter(q => {
+      if (subjF !== 'ALL' && q.subj !== subjF) return false;
+      if (typeF !== 'ALL' && q.marks !== typeF) return false;
+      if (searchF && !q.q.toLowerCase().includes(searchF)) return false;
+      return true;
+    });
+
+    document.getElementById('prePyqCountBadge').textContent = `${list.length} Qs`;
     document.getElementById('prePyqList').innerHTML = list.map(q => `
       <div class="q-item">
         <div class="q-meta">
@@ -1276,7 +1202,7 @@
         </div>
         <div style="font-size:0.82rem; margin-bottom:6px; ${q.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${q.q}</div>
         <button class="btn-sm ${q.done ? 'btn-accent' : 'btn-ghost'}" onclick="togglePrePyq('${q.id}')">${q.done ? '✓ Solved' : 'Mark Solved'}</button>
-      </div>`).join('');
+      </div>`).join('') || '<div style="font-size:0.78rem; color:var(--muted);">No matching questions found.</div>';
   }
 
   function togglePrePyq(id) {
@@ -1423,12 +1349,20 @@
     saveState(); renderMockSlabs();
   }
 
+  function shuffleMockSlab() {
+    state.mockQuestions.sort(() => Math.random() - 0.5);
+    renderMockSlabs();
+  }
+
   function renderMockSlabs() {
+    const subjF = document.getElementById('mockSubjFilter')?.value || 'ALL';
+    const bySubj = state.mockQuestions.filter(q => subjF === 'ALL' || q.text.includes(`[${subjF}]`));
+
     ['MCQ', '2M', '3M', '5M'].forEach(s => {
-      document.getElementById('cnt-' + s).textContent = state.mockQuestions.filter(q => q.slab === s).length;
+      document.getElementById('cnt-' + s).textContent = bySubj.filter(q => q.slab === s).length;
     });
-    document.getElementById('mockTotalBadge').textContent = state.mockQuestions.length + ' Qs';
-    const filtered = state.mockQuestions.filter(q => q.slab === activeMockSlab);
+    document.getElementById('mockTotalBadge').textContent = bySubj.length + ' Qs';
+    const filtered = bySubj.filter(q => q.slab === activeMockSlab);
     document.getElementById('mockSlabList').innerHTML = filtered.length ? filtered.map(q => `
       <div class="q-item">
         <div class="q-meta">
@@ -1439,7 +1373,7 @@
         </div>
         <div style="font-size:0.82rem; margin-bottom:6px; ${q.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${q.text}</div>
         <button class="btn-sm ${q.done ? 'btn-accent' : 'btn-ghost'}" onclick="qToggleDone('${q.id}')">${q.done ? '✓ Practiced' : 'Mark Practiced'}</button>
-      </div>`).join('') : '<div style="font-size:0.78rem; color:var(--muted);">Is slab mein abhi koi question nahi hai. Upar se PDF upload ya paste karein!</div>';
+      </div>`).join('') : '<div style="font-size:0.78rem; color:var(--muted);">Is slab mein abhi koi question nahi hai.</div>';
   }
 
   function qToggleDone(id) {
@@ -1448,8 +1382,73 @@
     saveState(); renderMockSlabs();
   }
 
+  // ================= FREE CLOUD SYNC (JSONBLOB REST API) =================
+  async function cloudSave() {
+    const badge = document.getElementById('cloudStatusBadge');
+    const idInput = document.getElementById('cloudSyncIdInput');
+    const existingId = idInput.value.trim() || state.cloudId;
+    badge.textContent = 'Saving...';
+    try {
+      if (existingId) {
+        const res = await fetch(`https://jsonblob.com/api/jsonBlob/${existingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('Update failed');
+        state.cloudId = existingId;
+      } else {
+        const res = await fetch('https://jsonblob.com/api/jsonBlob', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('Create failed');
+        const loc = res.headers.get('X-jsonblob') || res.headers.get('Location')?.split('/').pop();
+        if (!loc) throw new Error('No ID returned');
+        state.cloudId = loc;
+        idInput.value = loc;
+      }
+      saveState();
+      badge.textContent = 'Synced ✓';
+      alert(`☁️ Cloud Backup Saved!\nAapka Sync ID: ${state.cloudId}\nIse WhatsApp ya Notes mein save rakhein!`);
+    } catch (e) {
+      badge.textContent = 'Offline/Error';
+      alert('Cloud save abhi connect nahi ho paya (internet check karein ya neeche Copy Code use karein).');
+    }
+  }
+
+  async function cloudLoad() {
+    const badge = document.getElementById('cloudStatusBadge');
+    const id = document.getElementById('cloudSyncIdInput').value.trim() || state.cloudId;
+    if (!id) return alert('Pehle apna Cloud Sync ID box mein paste karein!');
+    badge.textContent = 'Loading...';
+    try {
+      const res = await fetch(`https://jsonblob.com/api/jsonBlob/${id}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!res.ok) throw new Error('Invalid ID or not found');
+      const data = await res.json();
+      if (!data.subjects) throw new Error('Corrupt data');
+      state = data;
+      state.cloudId = id;
+      saveState(); renderAll();
+      badge.textContent = 'Restored ✓';
+      alert('✅ Cloud se aapka saara data wapas load ho gaya hai!');
+    } catch (e) {
+      badge.textContent = 'Error';
+      alert('Cloud se load nahi ho paya—Sync ID check karein ya internet on karein.');
+    }
+  }
+
+  function copyCloudId() {
+    const id = document.getElementById('cloudSyncIdInput').value.trim() || state.cloudId;
+    if (!id) return alert('Pehle Save to Cloud dabayein taaki Sync ID ban sake!');
+    if (navigator.clipboard) navigator.clipboard.writeText(id).then(() => alert('Cloud Sync ID copied!'));
+  }
+
   function renderTools() {
-    const steps = ['Topic Decided', 'File Written', 'Viva Ready', 'Submitted'];
+    const steps = ['Topic Decided', 'File / Prep Done', 'Viva / Test Ready', 'Submitted'];
     document.getElementById('practicalList').innerHTML = Object.keys(state.practicals).map(subj => `
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
         <div style="font-size:0.82rem; font-weight:700; margin-bottom:5px;">${subj}</div>
@@ -1460,6 +1459,10 @@
           }).join('')}
         </div>
       </div>`).join('');
+
+    if (state.cloudId && !document.getElementById('cloudSyncIdInput').value) {
+      document.getElementById('cloudSyncIdInput').value = state.cloudId;
+    }
 
     document.getElementById('vaultList').innerHTML = state.vault.map(v => `
       <div class="q-item">
@@ -1538,10 +1541,12 @@
     const opts = state.subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
     ['pomoSubjectSelect', 'logSubject', 'paperCheckSubj', 'vaultSubject'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.innerHTML = opts;
+      if (el && !el.innerHTML) el.innerHTML = opts;
     });
     const pyqFilter = document.getElementById('prePyqSubjFilter');
-    if (pyqFilter) pyqFilter.innerHTML = `<option value="ALL">All Subjects</option>` + opts;
+    if (pyqFilter && !pyqFilter.innerHTML) pyqFilter.innerHTML = `<option value="ALL">All Subjects</option>` + opts;
+    const mockFilter = document.getElementById('mockSubjFilter');
+    if (mockFilter && !mockFilter.innerHTML) mockFilter.innerHTML = `<option value="ALL">All Subjects</option>` + opts;
   }
 
   function renderAll() {
